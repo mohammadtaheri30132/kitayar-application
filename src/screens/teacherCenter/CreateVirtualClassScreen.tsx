@@ -8,6 +8,8 @@ import {
   TextInput,
   ActivityIndicator,
   Clipboard,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
@@ -162,14 +164,15 @@ export const CreateVirtualClassScreen: React.FC = () => {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Header */}
       <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()} activeOpacity={0.7}>
-          <ChevronRight size={24} color={colors.text} />
+        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.surfaceVariant }]} onPress={() => navigation.goBack()} activeOpacity={0.7}>
+          <ChevronRight size={22} color={colors.text} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>ایجاد کلاس مجازی آنلاین</Text>
-        <View style={{ width: 24 }} />
+        <View style={{ width: 38 }} />
       </View>
 
-      <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {/* Wallet Balance Status Card */}
         <View style={[styles.walletCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={styles.walletRightCol}>
@@ -419,6 +422,7 @@ export const CreateVirtualClassScreen: React.FC = () => {
           </View>
         )}
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
@@ -428,7 +432,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
@@ -436,11 +440,16 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: {
-    padding: 4,
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   headerTitle: {
     fontSize: 16,
     fontFamily: FONT_FAMILY.bold,
+    textAlign: 'center',
   },
   content: {
     flex: 1,
@@ -451,15 +460,15 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   walletCard: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 14,
-    borderRadius: 16,
+    borderRadius: 20,
     borderWidth: 1,
   },
   walletRightCol: {
-    alignItems: 'flex-start',
+    alignItems: 'flex-end',
     gap: 2,
   },
   walletLabel: {
@@ -471,7 +480,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.bold,
   },
   chargeWalletBtn: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     backgroundColor: '#2563eb',
     paddingHorizontal: 12,
@@ -672,7 +681,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.medium,
   },
   inviteRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     gap: 8,
   },

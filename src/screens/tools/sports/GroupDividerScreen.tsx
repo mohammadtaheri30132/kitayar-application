@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, I18nManager, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { Users, LayoutGrid } from 'lucide-react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../../context/ThemeContext';
+import { ToolHeader } from '../../../components/common/ToolHeader';
 
 const GroupDividerScreen = () => {
   const { colors } = useTheme();
@@ -33,8 +35,9 @@ const GroupDividerScreen = () => {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <ToolHeader title="گروه‌بندی تصادفی" />
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={[styles.inputContainer, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={styles.inputHeader}>
@@ -94,22 +97,22 @@ const GroupDividerScreen = () => {
           )}
         </ScrollView>
       </KeyboardAvoidingView>
-    </View>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
   scroll: { padding: 16, flexGrow: 1, paddingBottom: 60 },
-  inputContainer: { padding: 16, borderRadius: 16, borderWidth: 1, marginBottom: 16 },
-  inputHeader: { flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse', alignItems: 'center', marginBottom: 12 },
-  inputLabel: { marginHorizontal: 8, fontFamily: 'IRANSansX', fontSize: 14 },
+  inputContainer: { padding: 16, borderRadius: 20, borderWidth: 1, marginBottom: 16 },
+  inputHeader: { flexDirection: 'row-reverse', alignItems: 'center', marginBottom: 12 },
+  inputLabel: { marginHorizontal: 8, fontFamily: 'Estedad-FD-Regular', fontSize: 14, textAlign: 'right' },
   input: { 
     height: 120, borderRadius: 12, borderWidth: 1, padding: 12, marginBottom: 16,
-    fontFamily: 'IRANSansX', textAlign: I18nManager.isRTL ? 'right' : 'left' 
+    fontFamily: 'Estedad-FD-Regular', textAlign: 'right' 
   },
   groupCountRow: { 
-    flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse', 
+    flexDirection: 'row-reverse', 
     alignItems: 'center', justifyContent: 'space-between'
   },
   countInput: {
@@ -117,16 +120,16 @@ const styles = StyleSheet.create({
     fontFamily: 'monospace', fontSize: 16
   },
   btn: { 
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', 
+    flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', 
     padding: 16, borderRadius: 16, marginBottom: 24 
   },
-  btnText: { color: '#fff', fontSize: 16, fontWeight: 'bold', fontFamily: 'IRANSansX', marginHorizontal: 8 },
-  resultsContainer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  btnText: { color: '#fff', fontSize: 16, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold', marginHorizontal: 8 },
+  resultsContainer: { flexDirection: 'row-reverse', flexWrap: 'wrap', justifyContent: 'space-between' },
   groupCard: { 
-    width: '48%', padding: 16, borderRadius: 12, borderWidth: 1, marginBottom: 16 
+    width: '48%', padding: 16, borderRadius: 16, borderWidth: 1, marginBottom: 16 
   },
-  groupTitle: { fontSize: 16, fontWeight: 'bold', fontFamily: 'IRANSansX', marginBottom: 12, textAlign: 'center' },
-  memberText: { fontSize: 14, fontFamily: 'IRANSansX', marginBottom: 4, textAlign: I18nManager.isRTL ? 'right' : 'left' }
+  groupTitle: { fontSize: 16, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold', marginBottom: 12, textAlign: 'center' },
+  memberText: { fontSize: 14, fontFamily: 'Estedad-FD-Regular', marginBottom: 4, textAlign: 'right' }
 });
 
 export default GroupDividerScreen;

@@ -5,8 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { X, ArrowUpCircle, ArrowDownCircle, RefreshCcw, Trash2, Eye, EyeOff, Plus } from 'lucide-react-native';
 
 const ManageQuestionsScreen = ({ route, navigation }: any) => {
-  const { bookId } = route.params;
-  const [questions, setQuestions] = useState<any[]>(route.params.questions || []);
+  const { bookId, questions: initialQuestions } = route?.params ?? {};
+  const [questions, setQuestions] = useState<any[]>(initialQuestions || []);
   const [showAnswerFor, setShowAnswerFor] = useState<number | null>(null);
 
   // 👈 دریافت لیست کامل آپدیت شده از صفحه تعویض سوال
@@ -52,6 +52,10 @@ const ManageQuestionsScreen = ({ route, navigation }: any) => {
   };
 
   const handleSaveAndReturn = () => {
+    if (!bookId && !route?.params?.questions) {
+      navigation.goBack();
+      return;
+    }
     navigation.navigate({
       name: 'PreviewExamScreen',
       params: { updatedQuestions: questions },
@@ -69,7 +73,7 @@ const ManageQuestionsScreen = ({ route, navigation }: any) => {
           <Text style={styles.qNumber}>سوال {index + 1}</Text>
         </View>
 
-        <Text style={styles.qText}>{item.question.replace(/<[^>]*>?/gm, '')}</Text>
+        <Text style={styles.qText}>{(item.question || '').replace(/<[^>]*>?/gm, '')}</Text>
 
         {isShowingAnswer && (
           <View style={styles.answerBox}>
@@ -122,7 +126,7 @@ const ManageQuestionsScreen = ({ route, navigation }: any) => {
 
       <FlatList
         data={questions}
-        keyExtractor={(item, index) => item._id + index}
+        keyExtractor={(item, index) => (item._id || String(index)) + index}
         renderItem={renderItem}
         contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
       />

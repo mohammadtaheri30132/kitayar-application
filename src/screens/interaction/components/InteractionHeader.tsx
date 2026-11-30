@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
   profileBtn: {
     flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse',
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   profileName: {
     fontSize: 14,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     marginHorizontal: 12,
   },
   avatarWrapper: {

@@ -1,16 +1,28 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" tools:replace="android:maxSdkVersion" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32" tools:replace="android:maxSdkVersion" tools:ignore="ScopedStorage" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.TRANSMIT_IR" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <uses-feature android:name="android.hardware.consumerir" android:required="false" />
+
+    <queries>
+        <package android:name="com.android.chrome" />
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+    </queries>
 
     <application
       android:name=".MainApplication"
@@ -21,11 +33,6 @@
       android:theme="@style/AppTheme"
       android:usesCleartextTraffic="${usesCleartextTraffic}"
       android:supportsRtl="true">
-      <activity android:name="com.kitayar.modules.classroom.KitayarClassroomActivity"
-          android:theme="@style/Theme.AppCompat.Light.NoActionBar"
-          android:hardwareAccelerated="true"
-          android:configChanges="orientation|screenSize|keyboardHidden|screenLayout"
-          android:windowSoftInputMode="adjustResize" />
       <activity android:name=".modules.pdf.PdfSelectorActivity" android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
       <activity android:name="com.kitayar.modules.advancedpdf.PdfPageEditorActivity" android:theme="@style/Theme.AppCompat.Light.NoActionBar"/>
       <activity android:name="com.kitayar.modules.advancedpdf.PdfRotateActivity" android:theme="@style/Theme.AppCompat.Light.NoActionBar"/>
@@ -100,5 +107,19 @@
       <receiver
           android:name="com.kitayar.modules.music.KitayarMusicNotificationReceiver"
           android:exported="false" />
+
+      <receiver
+          android:name="com.kitayar.modules.localnotification.LocalNotificationReceiver"
+          android:exported="false" />
+
+      <!-- Firebase Cloud Messaging Defaults -->
+      <meta-data
+          android:name="com.google.firebase.messaging.default_notification_channel_id"
+          android:value="kitayar_default_channel"
+          tools:replace="android:value" />
+      <meta-data
+          android:name="com.google.firebase.messaging.default_notification_icon"
+          android:resource="@mipmap/ic_launcher"
+          tools:replace="android:resource" />
     </application>
 </manifest>

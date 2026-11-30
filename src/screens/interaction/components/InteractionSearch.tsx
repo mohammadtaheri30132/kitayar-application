@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TextInput, StyleSheet, I18nManager } from 'react-native';
+import { View, TextInput, StyleSheet } from 'react-native';
 import { Search } from 'lucide-react-native';
 import { useTheme } from '../../../context/ThemeContext';
 
@@ -28,7 +28,7 @@ const InteractionSearch = ({ value, onChangeText, placeholder = 'جستجو...' 
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     paddingHorizontal: 12,
     marginHorizontal: 16,
@@ -39,10 +39,10 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 14,
     paddingHorizontal: 8,
-    textAlign: I18nManager.isRTL ? 'right' : 'left',
+    textAlign: 'right',
   }
 });
 

@@ -15,6 +15,7 @@ import FilePickerModule from '../../native/FilePicker';
 import { saveToolHistory, getToolHistory, deleteToolHistory } from '../../services/ToolHistoryManager';
 import { COLORS } from '../../theme/colors';
 import { showSuccess, showError, showWarning, showConfirm } from '../../components/feedback';
+import { ToolHeader } from '../../components/common/ToolHeader';
 
 const { FileShareModule, FileSaverModule, AdvancedPdfModule } = NativeModules;
 
@@ -168,7 +169,8 @@ const AdvancedPdfScreen = ({ route, navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <ToolHeader title={config.title} />
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, padding: 16 }}>
         <View style={styles.actionBox}>
           <View style={styles.actionHeader}>
             <IconComponent color={config.color} size={35} />
@@ -285,8 +287,20 @@ const AdvancedPdfScreen = ({ route, navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background, padding: 16 },
-  actionBox: { backgroundColor: '#fff', padding: 20, borderRadius: 15, elevation: 3, marginBottom: 25 },
+  container: { flex: 1, backgroundColor: COLORS.background },
+  actionBox: {
+    backgroundColor: '#fff',
+    padding: 20,
+    borderRadius: 20,
+    elevation: 1,
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    marginBottom: 25,
+  },
   actionHeader: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', marginBottom: 10, gap: 10 },
   actionTitle: { fontSize: 20, fontWeight: 'bold', color: '#2c3e50' },
   actionDesc: { fontSize: 13, color: '#7f8c8d', textAlign: 'center', marginBottom: 15, lineHeight: 22 },
@@ -294,7 +308,7 @@ const styles = StyleSheet.create({
   convertButton: { padding: 15, borderRadius: 10, alignItems: 'center' },
   convertButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
   
-  sectionTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 15, textAlign: 'left', color: '#333' },
+  sectionTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 15, textAlign: 'right', color: '#333' },
   emptyText: { textAlign: 'center', color: '#95a5a6', marginTop: 20 },
   
   historyCard: { backgroundColor: '#fff', borderRadius: 12, marginBottom: 15, elevation: 2, overflow: 'hidden', position: 'relative' },

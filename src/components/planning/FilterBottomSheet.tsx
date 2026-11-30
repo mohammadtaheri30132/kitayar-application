@@ -130,7 +130,7 @@ export default function FilterBottomSheet({
             onPress={() => toggleFilter('classes')}
           />
           <CheckboxItem
-            label="کارها و وظایف (تسک‌ها)"
+            label="کارها و وظایف"
             checked={filters.tasks}
             onPress={() => toggleFilter('tasks')}
           />

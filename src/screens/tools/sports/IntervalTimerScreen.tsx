@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, Vibration, I18nManager, ScrollView, Animated, KeyboardAvoidingView, Platform } from 'react-native';
 import { Play, Pause, Square, Repeat, BellRing } from 'lucide-react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../../context/ThemeContext';
+import { ToolHeader } from '../../../components/common/ToolHeader';
 
 const formatTime = (seconds: number) => {
   const m = Math.floor(seconds / 60);
@@ -99,7 +101,9 @@ const IntervalTimerScreen = () => {
 
   return (
     <Animated.View style={[styles.container, { backgroundColor: bgColor }]}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <SafeAreaView style={{ flex: 1 }}>
+        <ToolHeader title="تایمر تناوبی" />
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={[styles.settingsCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={[styles.title, { color: colors.text }]}>تنظیمات تایمر</Text>
@@ -177,6 +181,7 @@ const IntervalTimerScreen = () => {
         </View>
       </ScrollView>
       </KeyboardAvoidingView>
+      </SafeAreaView>
     </Animated.View>
   );
 };
@@ -184,28 +189,28 @@ const IntervalTimerScreen = () => {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   scroll: { padding: 16, flexGrow: 1, paddingBottom: 60 },
-  settingsCard: { padding: 16, borderRadius: 16, borderWidth: 1, marginBottom: 24 },
-  title: { fontSize: 18, fontWeight: 'bold', marginBottom: 16, fontFamily: 'IRANSansX', textAlign: 'center' },
+  settingsCard: { padding: 16, borderRadius: 20, borderWidth: 1, marginBottom: 24 },
+  title: { fontSize: 18, fontWeight: 'bold', marginBottom: 16, fontFamily: 'Estedad-FD-Bold', textAlign: 'center' },
   inputRow: { 
-    flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse', 
+    flexDirection: 'row-reverse', 
     justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 
   },
-  label: { fontSize: 14, fontFamily: 'IRANSansX' },
+  label: { fontSize: 14, fontFamily: 'Estedad-FD-Regular', textAlign: 'right' },
   input: { 
     width: 80, height: 40, borderWidth: 1, borderRadius: 8, textAlign: 'center', fontFamily: 'monospace', fontSize: 16
   },
   displayContainer: { alignItems: 'center', justifyContent: 'center', marginVertical: 32 },
-  phaseText: { fontSize: 24, fontWeight: 'bold', fontFamily: 'IRANSansX', marginBottom: 8 },
+  phaseText: { fontSize: 24, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold', marginBottom: 8 },
   timerText: { fontSize: 80, fontWeight: 'bold', fontFamily: 'monospace', marginVertical: 8 },
-  setText: { fontSize: 16, fontFamily: 'IRANSansX' },
-  controls: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 32 },
+  setText: { fontSize: 16, fontFamily: 'Estedad-FD-Regular' },
+  controls: { flexDirection: 'row-reverse', justifyContent: 'space-between', marginBottom: 32 },
   btn: {
     flex: 1, marginHorizontal: 8, paddingVertical: 16, borderRadius: 16,
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center',
   },
   btnText: { color: '#fff', fontSize: 16, fontWeight: 'bold', marginHorizontal: 8 },
-  infoBox: { flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse', alignItems: 'center', padding: 16, borderRadius: 12, borderWidth: 1 },
-  infoText: { fontSize: 12, fontFamily: 'IRANSansX', marginHorizontal: 12, flex: 1, textAlign: I18nManager.isRTL ? 'right' : 'left' }
+  infoBox: { flexDirection: 'row-reverse', alignItems: 'center', padding: 16, borderRadius: 16, borderWidth: 1 },
+  infoText: { fontSize: 12, fontFamily: 'Estedad-FD-Regular', marginHorizontal: 12, flex: 1, textAlign: 'right' }
 });
 
 export default IntervalTimerScreen;

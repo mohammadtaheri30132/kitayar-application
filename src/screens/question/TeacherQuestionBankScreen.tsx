@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
   },
   backBtn: { padding: 4 },
   addBtn: { padding: 4 },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', fontFamily: 'IRANSansX', color: COLORS.text },
+  headerTitle: { fontSize: 18, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold', color: COLORS.text },
   listContent: { padding: 16 },
   card: {
     padding: 16,
@@ -121,16 +121,16 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
   },
   cardHeader: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  qType: { fontSize: 11, backgroundColor: '#eff6ff', color: COLORS.primary, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, fontWeight: 'bold', fontFamily: 'IRANSansX' },
-  qDate: { fontSize: 12, color: COLORS.textLight, fontFamily: 'IRANSansX' },
-  qText: { fontSize: 15, color: COLORS.text, textAlign: 'left', lineHeight: 26, fontFamily: 'IRANSansX' },
+  qType: { fontSize: 11, backgroundColor: '#eff6ff', color: COLORS.primary, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold' },
+  qDate: { fontSize: 12, color: COLORS.textLight, fontFamily: 'Estedad-FD-Regular' },
+  qText: { fontSize: 15, color: COLORS.text, textAlign: 'left', lineHeight: 26, fontFamily: 'Estedad-FD-Regular' },
   mediaRow: { flexDirection: 'row-reverse', gap: 8, marginTop: 12 },
   badge: { flexDirection: 'row-reverse', alignItems: 'center', gap: 4, backgroundColor: '#f1f5f9', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
-  badgeText: { fontSize: 11, color: COLORS.primary, fontFamily: 'IRANSansX' },
+  badgeText: { fontSize: 11, color: COLORS.primary, fontFamily: 'Estedad-FD-Regular' },
   emptyContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  emptyText: { textAlign: 'center', fontFamily: 'IRANSansX', fontSize: 15, color: COLORS.textLight, marginBottom: 20 },
+  emptyText: { textAlign: 'center', fontFamily: 'Estedad-FD-Regular', fontSize: 15, color: COLORS.textLight, marginBottom: 20 },
   createBtn: { backgroundColor: COLORS.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 },
-  createBtnText: { color: COLORS.surface, fontFamily: 'IRANSansX', fontWeight: 'bold', fontSize: 15 },
+  createBtnText: { color: COLORS.surface, fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold', fontSize: 15 },
 });
 
 export default TeacherQuestionBankScreen;

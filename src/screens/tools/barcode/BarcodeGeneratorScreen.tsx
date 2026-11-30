@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  FlatList,
   TextInput,
   Image,
   Dimensions,
@@ -232,64 +233,38 @@ export const BarcodeGeneratorScreen: React.FC = () => {
         </TouchableOpacity>
       </View>
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {/* Category Selector Tabs */}
-        <ScrollView
+        <FlatList
           horizontal
+          inverted
+          data={[
+            { id: 'URL', label: 'لینک وب‌سایت', Icon: Link },
+            { id: 'TEXT', label: 'متن آزاد', Icon: FileText },
+            { id: 'WIFI', label: 'وای‌فای', Icon: Wifi },
+            { id: 'PHONE', label: 'شماره تماس', Icon: Phone },
+            { id: 'BARCODE_1D', label: 'بارکد میله‌ای (کالا/دانش‌آموز)', Icon: BarcodeIcon },
+          ] as const}
+          keyExtractor={(t) => t.id}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.categoryTabsRow}
-        >
-          <TouchableOpacity
-            style={[styles.categoryTab, activeCategory === 'URL' && styles.categoryTabActive]}
-            onPress={() => setActiveCategory('URL')}
-          >
-            <Link size={16} color={activeCategory === 'URL' ? '#ffffff' : '#64748b'} />
-            <Text style={[styles.categoryTabText, activeCategory === 'URL' && styles.categoryTabTextActive]}>
-              لینک وب‌سایت
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.categoryTab, activeCategory === 'TEXT' && styles.categoryTabActive]}
-            onPress={() => setActiveCategory('TEXT')}
-          >
-            <FileText size={16} color={activeCategory === 'TEXT' ? '#ffffff' : '#64748b'} />
-            <Text style={[styles.categoryTabText, activeCategory === 'TEXT' && styles.categoryTabTextActive]}>
-              متن آزاد
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.categoryTab, activeCategory === 'WIFI' && styles.categoryTabActive]}
-            onPress={() => setActiveCategory('WIFI')}
-          >
-            <Wifi size={16} color={activeCategory === 'WIFI' ? '#ffffff' : '#64748b'} />
-            <Text style={[styles.categoryTabText, activeCategory === 'WIFI' && styles.categoryTabTextActive]}>
-              وای‌فای
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.categoryTab, activeCategory === 'PHONE' && styles.categoryTabActive]}
-            onPress={() => setActiveCategory('PHONE')}
-          >
-            <Phone size={16} color={activeCategory === 'PHONE' ? '#ffffff' : '#64748b'} />
-            <Text style={[styles.categoryTabText, activeCategory === 'PHONE' && styles.categoryTabTextActive]}>
-              شماره تماس
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.categoryTab, activeCategory === 'BARCODE_1D' && styles.categoryTabActive]}
-            onPress={() => setActiveCategory('BARCODE_1D')}
-          >
-            <BarcodeIcon size={16} color={activeCategory === 'BARCODE_1D' ? '#ffffff' : '#64748b'} />
-            <Text style={[styles.categoryTabText, activeCategory === 'BARCODE_1D' && styles.categoryTabTextActive]}>
-              بارکد میله‌ای (کالا/دانش‌آموز)
-            </Text>
-          </TouchableOpacity>
-        </ScrollView>
+          renderItem={({ item: tab }) => {
+            const active = activeCategory === tab.id;
+            const TabIcon = tab.Icon;
+            return (
+              <TouchableOpacity
+                style={[styles.categoryTab, active && styles.categoryTabActive]}
+                onPress={() => setActiveCategory(tab.id as any)}
+              >
+                <TabIcon size={16} color={active ? '#ffffff' : '#64748b'} />
+                <Text style={[styles.categoryTabText, active && styles.categoryTabTextActive]}>
+                  {tab.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          }}
+        />
 
         {/* Input Form based on Category */}
         <View style={styles.formContainer}>
@@ -600,7 +575,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#f8fafc',
   },
   header: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
@@ -611,23 +586,23 @@ const styles = StyleSheet.create({
     borderBottomColor: '#f1f5f9',
   },
   headerBackBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#f8fafc',
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    backgroundColor: '#f1f5f9',
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerTitleWrap: {
     flex: 1,
-    alignItems: 'flex-end',
+    alignItems: 'center',
     marginHorizontal: 12,
   },
   headerTitle: {
     fontSize: 16,
     fontWeight: 'bold',
     color: '#0f172a',
-    textAlign: 'right',
+    textAlign: 'center',
   },
   headerSub: {
     fontSize: 11,

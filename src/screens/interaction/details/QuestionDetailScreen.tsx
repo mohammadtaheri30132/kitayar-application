@@ -227,7 +227,7 @@ const QuestionDetailScreen = ({ route, navigation }: any) => {
           <View style={{ width: 28 }} />
         </View>
         <View style={styles.centerContainer}>
-          <Text style={{ color: colors.text, fontFamily: 'IRANSansX' }}>سوال یافت نشد یا حذف شده است.</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Estedad-FD-Regular' }}>سوال یافت نشد یا حذف شده است.</Text>
         </View>
       </SafeAreaView>
     );
@@ -238,7 +238,7 @@ const QuestionDetailScreen = ({ route, navigation }: any) => {
       {/* Top Navbar */}
       <View style={[styles.navBar, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          {I18nManager.isRTL ? <ChevronRight color={colors.text} size={28} /> : <ChevronLeft color={colors.text} size={28} />}
+          <ChevronRight color={colors.text} size={24} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>مباحثه سوال</Text>
         <TouchableOpacity onPress={() => handleReport('question', question._id)}>
@@ -248,7 +248,7 @@ const QuestionDetailScreen = ({ route, navigation }: any) => {
 
       <KeyboardAvoidingView 
         style={styles.keyboardAvoid} 
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <FlatList
           data={answers}
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
   centerContainer: {
     flex: 1,
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 12,
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
   listContent: {
     padding: 16,
@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 15,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
   emptyContainer: {
     paddingVertical: 32,
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
   inputContainer: {
     paddingHorizontal: 14,
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
   },
   replyText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
   inputRow: {
     flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse',
@@ -411,7 +411,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     fontSize: 14,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     maxHeight: 100,
     textAlign: I18nManager.isRTL ? 'right' : 'left',
   },
@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
   },
   pendingReviewBannerText: {
     color: '#92400e',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 13,
     lineHeight: 20,
     textAlign: I18nManager.isRTL ? 'right' : 'left',

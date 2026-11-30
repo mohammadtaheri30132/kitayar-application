@@ -7,12 +7,15 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, AuthContext } from './src/context/AuthContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { FeedbackProvider } from './src/components/feedback/FeedbackContext';
+import { NetworkSyncProvider, useNetworkSync } from './src/context/NetworkSyncContext';
+import { NetworkStatusBanner } from './src/components/common/NetworkStatusBanner';
 
 import PhoneCheckScreen from './src/screens/auth/PhoneCheckScreen';
 import RegisterScreen from './src/screens/auth/RegisterScreen';
 import LoginPasswordScreen from './src/screens/auth/LoginPasswordScreen';
 
 import MainTabNavigator from './src/navigation/MainTabNavigator';
+import InteractionScreen from './src/screens/interaction/InteractionScreen';
 import ClassManagementScreen from './src/screens/classes/ClassManagementScreen';
 import CreateClassScreen from './src/screens/classes/CreateClassScreen';
 import ClassDetailsScreen from './src/screens/classes/ClassDetailsScreen';
@@ -54,6 +57,7 @@ import SwapQuestionScreen from './src/screens/question/SwapQuestionScreen';
 import ManageQuestionsScreen from './src/screens/question/ManageQuestionsScreen';
 import QuestionSettingsScreen from './src/screens/question/QuestionSettingsScreen';
 import TeacherAssistantScreen from './src/screens/tools/TeacherAssistantScreen';
+import { EduContentBrowserScreen } from './src/screens/tools/EduContentBrowserScreen';
 import PdfConverterScreen from './src/screens/tools/PdfConverterScreen';
 import ConverterScreen from './src/screens/tools/ConverterScreen';
 import PdfViewerScreen from './src/screens/tools/PdfViewerScreen';
@@ -117,6 +121,7 @@ import DailyNotesScreen from './src/screens/main/DailyNotesScreen';
 import WeeklyScheduleScreen from './src/screens/main/WeeklyScheduleScreen';
 import NotificationsScreen from './src/screens/main/NotificationsScreen';
 import MandatoryScheduleWizardScreen from './src/screens/main/MandatoryScheduleWizardScreen';
+import InServiceCoursesScreen from './src/screens/main/InServiceCoursesScreen';
 
 
 // Interaction Module
@@ -169,6 +174,7 @@ const Stack = createNativeStackNavigator();
 const AppContent = () => {
   const { isLoading, userToken, needsScheduleSetup } = useContext(AuthContext);
   const { colors, isDark } = useTheme();
+  const { syncStatus } = useNetworkSync();
 
   useEffect(() => {
     try {
@@ -190,10 +196,25 @@ const AppContent = () => {
     return <SplashScreen />;
   }
 
+  const statusBarColor =
+    syncStatus === 'offline'
+      ? colors.error
+      : syncStatus === 'syncing'
+        ? colors.warning
+        : colors.surface;
+  const statusBarStyle =
+    syncStatus === 'offline' || syncStatus === 'syncing'
+      ? 'light-content'
+      : isDark
+        ? 'light-content'
+        : 'dark-content';
+
   return (
-    <NavigationContainer>
-      <StatusBar backgroundColor={colors.surface} barStyle={isDark ? "light-content" : "dark-content"} />
-      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+    <View style={{ flex: 1 }}>
+      <StatusBar backgroundColor={statusBarColor} barStyle={statusBarStyle} />
+      <NetworkStatusBanner />
+      <NavigationContainer>
+        <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
         {userToken == null ? (
           <Stack.Group>
             <Stack.Screen name="PhoneCheckScreen" component={PhoneCheckScreen} />
@@ -213,6 +234,7 @@ const AppContent = () => {
           <Stack.Group>
             <Stack.Screen name="MainTabNavigator" component={MainTabNavigator} />
             <Stack.Screen name="MandatoryScheduleWizardScreen" component={MandatoryScheduleWizardScreen} />
+            <Stack.Screen name="InteractionScreen" component={InteractionScreen} />
             <Stack.Screen name="PlaceholderScreen" component={PlaceholderScreen} />
             <Stack.Screen name="GenericCategoryScreen" component={GenericCategoryScreen} />
             <Stack.Screen name="AgeCalculatorScreen" component={AgeCalculatorScreen} />
@@ -268,6 +290,7 @@ const AppContent = () => {
             <Stack.Screen name="CreateTeacherQuestionScreen" component={CreateTeacherQuestionScreen} />
 
             <Stack.Screen name="TeacherAssistantScreen" component={TeacherAssistantScreen} />
+            <Stack.Screen name="EduContentBrowser" component={EduContentBrowserScreen} />
             <Stack.Screen name="ToolsListScreen" component={ToolsListScreen} />
             <Stack.Screen name="DocumentScannerScreen" component={DocumentScannerScreen} />
             <Stack.Screen name="CropAdjustmentScreen" component={CropAdjustmentScreen} />
@@ -327,6 +350,7 @@ const AppContent = () => {
             <Stack.Screen name="NewsSettingsScreen" component={NewsSettingsScreen} />
             <Stack.Screen name="NotificationsScreen" component={NotificationsScreen} />
             <Stack.Screen name="CalendarScreen" component={CalendarScreen} />
+            <Stack.Screen name="InServiceCoursesScreen" component={InServiceCoursesScreen} />
             
 
             {/* Form Builder & Survey Platform Screens */}
@@ -358,7 +382,7 @@ const AppContent = () => {
             <Stack.Screen name="LiveClassroomScreen" component={LiveClassroomScreen} />
             <Stack.Screen name="TeacherWalletScreen" component={TeacherWalletScreen} />
             <Stack.Screen name="TeacherReviewsScreen" component={TeacherReviewsScreen} />
-            <Stack.Screen name="TeacherScheduleScreen" component={TeacherScheduleScreen} />
+            <Stack.Screen name="TeacherScheduleScreen" component={OnlineClassSettingsScreen} />
             <Stack.Screen name="CreateVirtualClassScreen" component={CreateVirtualClassScreen} />
             <Stack.Screen name="TeacherProfileSettingsScreen" component={TeacherProfileSettingsScreen} />
           </Stack.Group>
@@ -372,7 +396,8 @@ const AppContent = () => {
           <MusicPlayerScreen />
         </>
       )}
-    </NavigationContainer>
+      </NavigationContainer>
+    </View>
   );
 };
 
@@ -382,9 +407,11 @@ const App = () => {
       <ThemeProvider>
         <FeedbackProvider>
           <AuthProvider>
-            <MusicPlayerProvider>
-              <AppContent />
-            </MusicPlayerProvider>
+            <NetworkSyncProvider>
+              <MusicPlayerProvider>
+                <AppContent />
+              </MusicPlayerProvider>
+            </NetworkSyncProvider>
           </AuthProvider>
         </FeedbackProvider>
       </ThemeProvider>

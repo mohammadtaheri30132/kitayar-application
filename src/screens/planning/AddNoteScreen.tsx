@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   View, Text, StyleSheet, TouchableOpacity, TextInput, 
-  ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, Modal, Switch, NativeModules, Image
+  ScrollView, FlatList, ActivityIndicator, KeyboardAvoidingView, Platform, Modal, Switch, NativeModules, Image
 } from 'react-native';
 import { showDialog, showSuccess, showError } from '../../components/feedback';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,18 +9,11 @@ import { ChevronRight, Image as ImageIcon, Mic, X, Play, Type } from 'lucide-rea
 import { PlanningService } from '../../api/planningService';
 import { getTodayJalali } from '../../utils/date/jalaliHelper';
 import ImagePicker from 'react-native-image-crop-picker';
+import { NOTE_PALETTE, resolveHarmonizedNoteColor } from '../../theme/colors';
 
 const { PersianDatePicker, AudioRecorderModule, AudioToTextModule } = NativeModules;
 
-const PASTEL_COLORS = [
-  '#fef08a', // yellow
-  '#bae6fd', // blue
-  '#bbf7d0', // green
-  '#fecdd3', // pink
-  '#e9d5ff', // purple
-  '#fed7aa', // orange
-  '#f8fafc', // almost white
-];
+const PASTEL_COLORS = NOTE_PALETTE;
 
 interface Block {
   id: string;
@@ -40,7 +33,9 @@ const AddNoteScreen = ({ navigation, route }: any) => {
       ? existingNote.blocks.map((b: any, i: number) => ({ id: i.toString(), type: b.type, content: b.content }))
       : [{ id: '1', type: 'text', content: existingNote?.content || '' }]
   );
-  const [color, setColor] = useState(existingNote?.color || PASTEL_COLORS[0]);
+  const [color, setColor] = useState(
+    existingNote?.color ? resolveHarmonizedNoteColor(existingNote.color, false) : PASTEL_COLORS[0]
+  );
 
   // Save Modal
   const [saveModalVisible, setSaveModalVisible] = useState(false);
@@ -169,21 +164,21 @@ const AddNoteScreen = ({ navigation, route }: any) => {
 
   return (
     <View style={[styles.container, { backgroundColor: color }]}>
-      <View style={[styles.header, { paddingTop: Math.max(insets.top, 20) }]}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 14) }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconBtn}>
-          <ChevronRight size={28} color="#334155" />
+          <ChevronRight size={24} color="#334155" />
         </TouchableOpacity>
-        
-        <View style={styles.headerRight}>
-          <TouchableOpacity style={styles.saveHeaderBtn} onPress={() => setSaveModalVisible(true)}>
-            <Text style={styles.saveHeaderBtnText}>ذخیره نوشته</Text>
-          </TouchableOpacity>
-        </View>
+
+        <Text style={styles.headerTitle}>{isEditing ? 'ویرایش نوشته' : 'افزودن نوشته'}</Text>
+
+        <TouchableOpacity style={styles.saveHeaderBtn} onPress={() => setSaveModalVisible(true)}>
+          <Text style={styles.saveHeaderBtnText}>ذخیره</Text>
+        </TouchableOpacity>
       </View>
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView 
-          contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom + 100, 140) }]}
+          contentContainerStyle={[styles.content, { paddingBottom: 32 }]}
           keyboardShouldPersistTaps="handled"
         >
           <TextInput
@@ -227,29 +222,34 @@ const AddNoteScreen = ({ navigation, route }: any) => {
             return null;
           })}
         </ScrollView>
-      </KeyboardAvoidingView>
 
-      {/* Bottom Toolbar */}
-      <View style={[styles.toolbar, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-        <View style={styles.toolsLeft}>
-          <TouchableOpacity style={styles.toolBtn} onPress={addImageBlock}>
-            <ImageIcon size={22} color="#334155" />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.toolBtn} onPress={handleSpeechToText}>
-            <Mic size={22} color="#334155" />
-          </TouchableOpacity>
+        {/* Bottom Toolbar (rides above keyboard cleanly) */}
+        <View style={[styles.toolbar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+          <View style={styles.toolsLeft}>
+            <TouchableOpacity style={styles.toolBtn} onPress={addImageBlock}>
+              <ImageIcon size={22} color="#334155" />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.toolBtn} onPress={handleSpeechToText}>
+              <Mic size={22} color="#334155" />
+            </TouchableOpacity>
+          </View>
+          
+          <FlatList
+            horizontal
+            inverted
+            data={PASTEL_COLORS}
+            keyExtractor={(c) => c}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.colorsList}
+            renderItem={({ item: c }) => (
+              <TouchableOpacity 
+                style={[styles.colorCircle, { backgroundColor: c }, color === c && styles.colorCircleSelected]}
+                onPress={() => setColor(c)}
+              />
+            )}
+          />
         </View>
-        
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.colorsList}>
-          {PASTEL_COLORS.map(c => (
-            <TouchableOpacity 
-              key={c}
-              style={[styles.colorCircle, { backgroundColor: c }, color === c && styles.colorCircleSelected]}
-              onPress={() => setColor(c)}
-            />
-          ))}
-        </ScrollView>
-      </View>
+      </KeyboardAvoidingView>
 
 
       {/* Save Settings Modal */}
@@ -267,17 +267,23 @@ const AddNoteScreen = ({ navigation, route }: any) => {
             </View>
 
             {isClassRelated && (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 24, maxHeight: 50 }} contentContainerStyle={{ gap: 8 }}>
-                {classes.map((cls) => (
+              <FlatList
+                horizontal
+                inverted
+                data={classes}
+                keyExtractor={(cls) => cls._id}
+                showsHorizontalScrollIndicator={false}
+                style={{ marginBottom: 24, maxHeight: 50 }}
+                contentContainerStyle={{ gap: 8 }}
+                renderItem={({ item: cls }) => (
                   <TouchableOpacity 
-                    key={cls._id} 
                     style={[styles.chip, selectedClassId === cls._id && styles.chipActive]}
                     onPress={() => setSelectedClassId(cls._id)}
                   >
                     <Text style={[styles.chipText, selectedClassId === cls._id && { color: '#fff' }]}>{cls.name}</Text>
                   </TouchableOpacity>
-                ))}
-              </ScrollView>
+                )}
+              />
             )}
 
             <View style={styles.dateSelectorRow}>
@@ -306,22 +312,34 @@ const AddNoteScreen = ({ navigation, route }: any) => {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingBottom: 12,
   },
-  iconBtn: { padding: 4 },
-  headerRight: { flexDirection: 'row', alignItems: 'center' },
-  saveHeaderBtn: { backgroundColor: '#334155', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
-  saveHeaderBtnText: { color: '#fff', fontSize: 13, fontFamily: 'IRANSansX', fontWeight: 'bold' },
+  iconBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    backgroundColor: 'rgba(255,255,255,0.65)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: {
+    fontSize: 16,
+    fontFamily: 'Estedad-FD-Bold',
+    color: '#0f172a',
+    textAlign: 'center',
+  },
+  saveHeaderBtn: { backgroundColor: '#2563eb', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 9999 },
+  saveHeaderBtnText: { color: '#fff', fontSize: 13, fontFamily: 'Estedad-FD-Bold' },
   
-  content: { padding: 20, paddingBottom: 100 },
-  titleInput: { fontSize: 28, fontFamily: 'IRANSansX', fontWeight: 'bold', color: '#0f172a', textAlign: 'right', marginBottom: 8 },
-  dateLabel: { fontSize: 12, fontFamily: 'IRANSansX', color: 'rgba(0,0,0,0.4)', textAlign: 'right', marginBottom: 20 },
+  content: { padding: 20, paddingBottom: 32 },
+  titleInput: { fontSize: 26, fontFamily: 'Estedad-FD-Bold', color: '#0f172a', textAlign: 'right', marginBottom: 8 },
+  dateLabel: { fontSize: 12, fontFamily: 'Estedad-FD-Regular', color: 'rgba(0,0,0,0.45)', textAlign: 'right', marginBottom: 20 },
   
-  mainInput: { fontSize: 18, fontFamily: 'IRANSansX', color: '#1e293b', minHeight: 60, lineHeight: 32 },
+  mainInput: { fontSize: 17, fontFamily: 'Estedad-FD-Regular', color: '#1e293b', minHeight: 80, lineHeight: 30, textAlign: 'right' },
   
   mediaBlock: { marginVertical: 12, borderRadius: 16, overflow: 'hidden', position: 'relative' },
   imageMock: { width: '100%', height: 200, resizeMode: 'cover', borderRadius: 16 },
@@ -331,16 +349,16 @@ const styles = StyleSheet.create({
   voiceInner: { flex: 1, backgroundColor: '#fff', borderRadius: 24, padding: 8, flexDirection: 'row-reverse', alignItems: 'center', gap: 12, elevation: 1 },
   playBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#3b82f6', justifyContent: 'center', alignItems: 'center' },
   waveform: { flex: 1, height: 4, backgroundColor: '#e2e8f0', borderRadius: 2 },
-  voiceDuration: { fontSize: 12, fontFamily: 'IRANSansX', color: '#64748b', marginRight: 8 },
+  voiceDuration: { fontSize: 12, fontFamily: 'Estedad-FD-Regular', color: '#64748b', marginRight: 8 },
   removeMediaBtnSmall: { padding: 8 },
 
   // Toolbar
   toolbar: {
     flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: 'rgba(255,255,255,0.7)',
+    backgroundColor: 'rgba(255,255,255,0.85)',
     paddingHorizontal: 16, paddingTop: 12,
-    borderTopWidth: 1, borderTopColor: 'rgba(0,0,0,0.05)',
-    position: 'absolute', bottom: 0, width: '100%'
+    borderTopWidth: 1, borderTopColor: 'rgba(0,0,0,0.06)',
+    width: '100%'
   },
   toolsLeft: { flexDirection: 'row-reverse', gap: 16 },
   toolBtn: { padding: 8, backgroundColor: 'rgba(0,0,0,0.05)', borderRadius: 12 },
@@ -353,19 +371,19 @@ const styles = StyleSheet.create({
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   modalContent: { backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24 },
   modalHeader: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 },
-  modalTitle: { fontSize: 18, fontFamily: 'IRANSansX', fontWeight: 'bold', color: '#0f172a' },
+  modalTitle: { fontSize: 18, fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold', color: '#0f172a' },
   switchRow: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  label: { fontSize: 14, fontFamily: 'IRANSansX', fontWeight: 'bold', color: '#334155', textAlign: 'right' },
+  label: { fontSize: 14, fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold', color: '#334155', textAlign: 'right' },
   chip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: '#e2e8f0', marginLeft: 8 },
   chipActive: { backgroundColor: '#3b82f6', borderColor: '#3b82f6' },
-  chipText: { fontSize: 13, fontFamily: 'IRANSansX', color: '#475569' },
+  chipText: { fontSize: 13, fontFamily: 'Estedad-FD-Regular', color: '#475569' },
   
   dateSelectorRow: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 32, marginTop: 12 },
   nativeDateBtn: { backgroundColor: '#f1f5f9', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12 },
-  nativeDateText: { fontSize: 16, fontFamily: 'IRANSansX', fontWeight: 'bold', color: '#334155' },
+  nativeDateText: { fontSize: 16, fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold', color: '#334155' },
 
   finalSaveBtn: { backgroundColor: '#3b82f6', paddingVertical: 16, borderRadius: 16, alignItems: 'center' },
-  finalSaveBtnText: { color: '#fff', fontSize: 16, fontFamily: 'IRANSansX', fontWeight: 'bold' }
+  finalSaveBtnText: { color: '#fff', fontSize: 16, fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold' }
 });
 
 export default AddNoteScreen;

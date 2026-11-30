@@ -11,7 +11,6 @@ import {
   Modal,
   Image,
   PermissionsAndroid,
-  Alert,
   NativeModules,
   Keyboard,
   Animated,
@@ -242,7 +241,7 @@ export const TeacherChatScreen: React.FC = () => {
           }
         );
         if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
-          Alert.alert('دسترسی داده نشد', 'امکان ضبط صدا بدون دسترسی میکروفون وجود ندارد.');
+          showError('امکان ضبط صدا بدون دسترسی میکروفون وجود ندارد.', 'دسترسی داده نشد');
           return;
         }
       } catch (err) {
@@ -251,7 +250,7 @@ export const TeacherChatScreen: React.FC = () => {
     }
 
     if (!AudioRecorderModule) {
-      Alert.alert('خطا', 'ماژول ضبط صدا در دستگاه در دسترس نیست.');
+      showError('ماژول ضبط صدا در دستگاه در دسترس نیست.');
       return;
     }
 
@@ -263,7 +262,7 @@ export const TeacherChatScreen: React.FC = () => {
         setRecordDuration((prev) => prev + 1);
       }, 1000);
     } catch (err) {
-      Alert.alert('خطا', 'امکان شروع ضبط صدا وجود ندارد.');
+      showError('امکان شروع ضبط صدا وجود ندارد.');
     }
   };
 

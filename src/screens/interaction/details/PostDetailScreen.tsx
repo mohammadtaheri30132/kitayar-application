@@ -230,7 +230,7 @@ const PostDetailScreen = ({ route, navigation }: any) => {
           <View style={{ width: 28 }} />
         </View>
         <View style={styles.centerContainer}>
-          <Text style={{ color: colors.text, fontFamily: 'IRANSansX' }}>پست یافت نشد یا حذف شده است.</Text>
+          <Text style={{ color: colors.text, fontFamily: 'Estedad-FD-Regular' }}>پست یافت نشد یا حذف شده است.</Text>
         </View>
       </SafeAreaView>
     );
@@ -241,7 +241,7 @@ const PostDetailScreen = ({ route, navigation }: any) => {
       {/* Top Bar */}
       <View style={[styles.navBar, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          {I18nManager.isRTL ? <ChevronRight color={colors.text} size={28} /> : <ChevronLeft color={colors.text} size={28} />}
+          <ChevronRight color={colors.text} size={24} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>پست و نظرات</Text>
         <TouchableOpacity onPress={() => handleReport('post', post._id)}>
@@ -251,7 +251,7 @@ const PostDetailScreen = ({ route, navigation }: any) => {
 
       <KeyboardAvoidingView 
         style={styles.keyboardAvoid} 
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <FlatList
           data={comments}
@@ -327,7 +327,7 @@ const PostDetailScreen = ({ route, navigation }: any) => {
       >
         <KeyboardAvoidingView
           style={{ flex: 1 }}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
           <View style={styles.modalOverlay}>
             <View style={[styles.modalCard, { backgroundColor: colors.surface }]}>
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
   centerContainer: {
     flex: 1,
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 12,
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
   listContent: {
     padding: 16,
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 15,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     marginTop: 8,
     marginBottom: 12,
   },
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
   inputContainer: {
     paddingHorizontal: 14,
@@ -461,7 +461,7 @@ const styles = StyleSheet.create({
   },
   replyText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
   inputRow: {
     flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse',
@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     fontSize: 14,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     maxHeight: 100,
     textAlign: I18nManager.isRTL ? 'right' : 'left',
   },
@@ -508,7 +508,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 15,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
   modalBody: {
     padding: 16,
@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 12,
     textAlign: 'right',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 13,
     marginBottom: 16,
   },
@@ -538,7 +538,7 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: 13,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
   modalCancelBtn: {
     flex: 1,
@@ -550,7 +550,7 @@ const styles = StyleSheet.create({
   },
   modalCancelBtnText: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
 });
 

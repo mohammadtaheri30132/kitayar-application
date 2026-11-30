@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TextInput,
   ScrollView,
+  FlatList,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
@@ -270,7 +271,7 @@ const RankEstimateScreen = ({ navigation }: any) => {
       </View>
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
       >
         <ScrollView
@@ -398,16 +399,17 @@ const RankEstimateScreen = ({ navigation }: any) => {
               <Text style={[styles.fieldLabel, { color: colors.text }]}>
                 سال کنکور جهت تطبیق:
               </Text>
-              <ScrollView
+              <FlatList
                 horizontal
+                inverted
+                data={availableYears}
+                keyExtractor={(y: string) => y}
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.yearsScroll}
-              >
-                {availableYears.map((year) => {
+                renderItem={({ item: year }: { item: string }) => {
                   const isSelected = selectedYear === year;
                   return (
                     <TouchableOpacity
-                      key={year}
                       style={[
                         styles.yearPill,
                         { borderColor: isSelected ? colors.primary : colors.border },
@@ -432,8 +434,8 @@ const RankEstimateScreen = ({ navigation }: any) => {
                       </Text>
                     </TouchableOpacity>
                   );
-                })}
-              </ScrollView>
+                }}
+              />
             </View>
           </View>
 
@@ -777,7 +779,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
@@ -785,12 +787,18 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backButton: {
-    padding: 8,
-    borderRadius: 8,
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   resetHeaderButton: {
-    padding: 8,
-    borderRadius: 8,
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitleContainer: {
     alignItems: 'center',

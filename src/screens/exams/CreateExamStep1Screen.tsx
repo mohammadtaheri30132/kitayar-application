@@ -182,18 +182,18 @@ const CreateExamStep1Screen = ({ route, navigation }: any) => {
   const selectedClass = classes.find((c: any) => c._id === selectedClassroomId) || passedClassroom;
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       {/* هدر مدرن سازگار با اینست‌ها و تم */}
       <View style={[
         styles.header, 
         { 
           backgroundColor: colors.surface, 
           borderBottomColor: colors.border,
-          paddingTop: Math.max(insets.top, 12) + 8
+          paddingTop: Math.max(insets.top, 14)
         }
       ]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
-          <ArrowRight size={22} color={colors.text} />
+        <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.backButton, { backgroundColor: colors.surfaceVariant }]} activeOpacity={0.7}>
+          <ArrowRight size={20} color={colors.text} />
         </TouchableOpacity>
         
         <View style={styles.headerCenter}>
@@ -201,7 +201,7 @@ const CreateExamStep1Screen = ({ route, navigation }: any) => {
           <Text style={[styles.headerSubtitle, { color: colors.primary }]}>مرحله اول: مشخصات و زمان‌بندی</Text>
         </View>
 
-        <View style={{ width: 40 }} />
+        <View style={{ width: 38 }} />
       </View>
 
       <ScrollView 
@@ -505,8 +505,11 @@ const styles = StyleSheet.create({
     fontWeight: '600' 
   },
   backButton: { 
-    padding: 8,
-    borderRadius: 10,
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
   // Steps indicator

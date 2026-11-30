@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   acceptedHeaderText: {
     fontSize: 12,
     color: '#059669',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
   },
   header: {
@@ -177,17 +177,17 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 14,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
   authorName: {
     fontSize: 13,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     textAlign: I18nManager.isRTL ? 'right' : 'left',
   },
   timeText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     marginTop: 2,
     textAlign: I18nManager.isRTL ? 'right' : 'left',
   },
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
   },
   body: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     lineHeight: 22,
     marginBottom: 12,
     textAlign: I18nManager.isRTL ? 'right' : 'left'
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
   },
   actionText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
   acceptBtn: {
     flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse',
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   },
   acceptBtnText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
   }
 });

@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import {
   Trash2,
@@ -77,6 +78,41 @@ const FeedbackContext = createContext<FeedbackContextType | null>(null);
 
 // Global imperative ref for calling feedback from anywhere without hook requirement
 let globalFeedbackHandler: FeedbackContextType | null = null;
+
+// Global polyfill: Replaces React Native's stock Alert.alert across the entire app
+// Strictly routes any Alert.alert calls into modern PersianBottomSheet dialogs
+const originalRNAlert = Alert.alert;
+Alert.alert = (
+  title: string,
+  message?: string,
+  buttons?: Array<{
+    text?: string;
+    onPress?: () => void;
+    style?: 'default' | 'cancel' | 'destructive';
+  }>,
+  options?: { cancelable?: boolean; onDismiss?: () => void }
+) => {
+  if (globalFeedbackHandler) {
+    const isDestructive = buttons?.some(b => b.style === 'destructive');
+    const mappedButtons: DialogButton[] = (buttons && buttons.length > 0)
+      ? buttons.map(b => ({
+          text: b.text || 'تایید',
+          style: b.style || 'default',
+          onPress: b.onPress,
+        }))
+      : [{ text: 'متوجه شدم', style: 'default' }];
+
+    globalFeedbackHandler.showDialog({
+      title: title || '',
+      message: message || '',
+      type: isDestructive ? 'destructive' : undefined,
+      buttons: mappedButtons,
+      onDismiss: options?.onDismiss,
+    });
+  } else {
+    originalRNAlert(title, message, buttons as any, options);
+  }
+};
 
 export const showToast = (options: ToastOptions | string, type?: FeedbackType) => {
   if (globalFeedbackHandler) {

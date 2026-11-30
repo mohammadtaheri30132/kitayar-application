@@ -136,15 +136,15 @@ const ClassBirthdaysScreen = ({ route, navigation }: any) => {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: Math.max(insets.top, 20) }]}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 14) }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <ChevronRight size={24} color={COLORS.textLight} />
+          <ChevronRight size={22} color={COLORS.text} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={styles.headerTitle}>تولد دانش‌آموزان</Text>
           <Text style={styles.headerSubtitle}>{currentClassName}</Text>
         </View>
-        <View style={{ width: 40 }} />
+        <View style={{ width: 38 }} />
       </View>
 
       <View style={styles.content}>
@@ -204,8 +204,8 @@ const ClassBirthdaysScreen = ({ route, navigation }: any) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, backgroundColor: COLORS.surface, elevation: 2 },
-  backButton: { padding: 8 },
+  header: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 14, backgroundColor: COLORS.surface, borderBottomWidth: 1, borderBottomColor: COLORS.border },
+  backButton: { width: 38, height: 38, borderRadius: 9999, backgroundColor: '#f1f5f9', justifyContent: 'center', alignItems: 'center' },
   headerCenter: { alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: 'bold', color: COLORS.text },
   headerSubtitle: { fontSize: 13, color: COLORS.textLight, marginTop: 4 },
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   upcomingHeader: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   upcomingRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: 'rgba(255,255,255,0.15)',
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: COLORS.primary,
     marginBottom: 8,
-    textAlign: 'left',
+    textAlign: 'right',
     paddingRight: 8,
   },
   monthBox: {
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
   },
   studentRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: 14,

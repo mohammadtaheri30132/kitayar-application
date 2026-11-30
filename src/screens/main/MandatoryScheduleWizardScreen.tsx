@@ -11,7 +11,11 @@ import {
   Platform,
   Animated,
   BackHandler,
+  NativeModules,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import iranCitiesData from '../../data/iranCities.json';
+import { PRAYER_CITY_STORAGE_KEY } from '../../components/prayertimes/PrayerTimesWidget';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
 import { AuthContext } from '../../context/AuthContext';
@@ -28,12 +32,48 @@ import {
   Check, 
   Edit3,
   Layers,
-  Repeat
+  Repeat,
+  MapPin,
+  Bell
 } from 'lucide-react-native';
 import { api } from '../../api/axiosConfig';
 import { showSuccess, showError, showWarning } from '../../components/feedback';
 import { toPersianNumbers } from '../../utils/date/jalaliHelper';
 import { FONT_FAMILY } from '../../theme/typography';
+
+export const IRAN_PROVINCES = [
+  'آذربایجان شرقی',
+  'آذربایجان غربی',
+  'اردبیل',
+  'اصفهان',
+  'البرز',
+  'ایلام',
+  'بوشهر',
+  'تهران',
+  'چهارمحال و بختیاری',
+  'خراسان جنوبی',
+  'خراسان رضوی',
+  'خراسان شمالی',
+  'خوزستان',
+  'زنجان',
+  'سمنان',
+  'سیستان و بلوچستان',
+  'فارس',
+  'قزوین',
+  'قم',
+  'کردستان',
+  'کرمان',
+  'کرمانشاه',
+  'کهگیلویه و بویراحمد',
+  'گلستان',
+  'گیلان',
+  'لرستان',
+  'مازندران',
+  'مرکزی',
+  'هرمزگان',
+  'همدان',
+  'یزد',
+];
 
 // ترتیب روزهای هفته به صورت راست‌چین از شنبه تا پنج‌شنبه
 // مطابق با getDay() جاوااسکریپت:
@@ -89,7 +129,8 @@ interface LessonItem {
   color: string;
 }
 
-const MandatoryScheduleWizardScreen = ({ navigation }: any) => {
+const MandatoryScheduleWizardScreen = ({ navigation, route }: any) => {
+  const editMode = Boolean(route?.params?.editMode);
   const { colors, isDark } = useTheme();
   const { setNeedsScheduleSetup } = React.useContext(AuthContext);
 
@@ -113,6 +154,10 @@ const MandatoryScheduleWizardScreen = ({ navigation }: any) => {
   const [activeDayForPeriod, setActiveDayForPeriod] = useState<number>(6);
 
   const [color, setColor] = useState(PRESET_COLORS[0]);
+  const [selectedProvince, setSelectedProvince] = useState<string>('تهران');
+  const [selectedCity, setSelectedCity] = useState<string>('تهران');
+  const [provinceCities, setProvinceCities] = useState<string[]>([]);
+  const [inServiceNotifEnabled, setInServiceNotifEnabled] = useState<boolean>(true);
 
   // انیمیشن سوئیچ مرحله
   const slideAnim = useRef(new Animated.Value(0)).current;
@@ -121,11 +166,15 @@ const MandatoryScheduleWizardScreen = ({ navigation }: any) => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // جلوگیری از بازگشت فیزیکی در اندروید (چون بخش اجباری است)
+  // جلوگیری از بازگشت فیزیکی در اندروید (در حالت ویرایش مجاز است)
   useEffect(() => {
     const onBackPress = () => {
       if (currentStep > 1) {
         goToStep(currentStep - 1);
+        return true;
+      }
+      if (editMode) {
+        navigation.goBack();
         return true;
       }
       showWarning('برای فعال‌سازی و شروع به کار با کیتایار، تعریف حداقل ۲ درس الزامی است.');
@@ -134,9 +183,9 @@ const MandatoryScheduleWizardScreen = ({ navigation }: any) => {
 
     const sub = BackHandler.addEventListener('hardwareBackPress', onBackPress);
     return () => sub.remove();
-  }, [currentStep]);
+  }, [currentStep, editMode, navigation]);
 
-  // دریافت لیست مدارس موجود از سرور در صورت وجود
+  // دریافت لیست مدارس موجود (و در حالت ویرایش، دریافت برنامه فعلی و تنظیمات استان)
   useEffect(() => {
     (async () => {
       try {
@@ -150,8 +199,104 @@ const MandatoryScheduleWizardScreen = ({ navigation }: any) => {
       } catch (err) {
         console.warn('Error fetching schools:', err);
       }
+
+      if (editMode) {
+        try {
+          const savedRaw = await AsyncStorage.getItem(PRAYER_CITY_STORAGE_KEY);
+          if (savedRaw) {
+            const parsed = JSON.parse(savedRaw);
+            if (parsed?.cityName) setSelectedCity(parsed.cityName);
+            if (parsed?.province) setSelectedProvince(parsed.province);
+          } else {
+            const lastCity = await NativeModules.PrayerTimesModule?.getLastSelectedCity?.();
+            if (lastCity?.cityName) setSelectedCity(lastCity.cityName);
+            if (lastCity?.province && !selectedProvince) setSelectedProvince(lastCity.province);
+          }
+        } catch {}
+      }
+
+      if (!editMode) return;
+      try {
+        const [schedRes, inSrvRes] = await Promise.all([
+          api.get('/teacher/schedule').catch(() => null),
+          api.get('/teacher/in-service/courses?limit=1').catch(() => null),
+        ]);
+
+        const tSettings = inSrvRes?.data?.teacherSettings;
+        if (tSettings?.teacherProvince) {
+          setSelectedProvince(tSettings.teacherProvince);
+        }
+        if (typeof tSettings?.inServiceNotificationsEnabled === 'boolean') {
+          setInServiceNotifEnabled(tSettings.inServiceNotificationsEnabled);
+        }
+
+        const rawSchedule = schedRes?.data?.data;
+        if (Array.isArray(rawSchedule) && rawSchedule.length > 0) {
+          const grouped = new Map<string, LessonItem>();
+          rawSchedule.forEach((item: any, idx: number) => {
+            const sName = item.schoolName || 'مدرسه من';
+            const subj = item.subject || 'درس';
+            const clsName = item.className || 'کلاس';
+            const key = `${sName}__${subj}__${clsName}`;
+            const periodMatch = String(item.startTime || '').match(/\d+/);
+            const periodNum = periodMatch ? parseInt(periodMatch[0], 10) : 1;
+
+            if (!grouped.has(key)) {
+              grouped.set(key, {
+                id: item._id || `lesson-${idx + 1}`,
+                schoolName: sName,
+                subject: subj,
+                className: clsName,
+                sessions: [{ dayOfWeek: item.dayOfWeek ?? 6, period: periodNum }],
+                color: item.color || PRESET_COLORS[grouped.size % PRESET_COLORS.length],
+              });
+            } else {
+              grouped.get(key)!.sessions.push({
+                dayOfWeek: item.dayOfWeek ?? 6,
+                period: periodNum,
+              });
+            }
+          });
+
+          const parsedLessons = Array.from(grouped.values());
+          if (parsedLessons.length > 0) {
+            setCreatedLessons(parsedLessons);
+            const first = parsedLessons[0];
+            setSchoolName(first.schoolName);
+            setSubject(first.subject);
+            setClassName(first.className);
+            setColor(first.color);
+            const days = first.sessions.map((s) => s.dayOfWeek);
+            setSelectedDays(days);
+            const pMap: { [dayId: number]: number } = {};
+            first.sessions.forEach((s) => {
+              pMap[s.dayOfWeek] = s.period;
+            });
+            setDayPeriods(pMap);
+            setActiveDayForPeriod(days[0] ?? 6);
+          }
+        }
+      } catch (err) {
+        console.warn('Error preloading wizard edit data:', err);
+      }
     })();
-  }, []);
+  }, [editMode]);
+
+  // بارگذاری شهرستان‌های استان انتخاب‌شده از داده‌های آفلاین اوقات شرعی
+  useEffect(() => {
+    const matchedProvince = (iranCitiesData as any[]).find(
+      (p) => p.province === selectedProvince
+    );
+    const names: string[] = matchedProvince?.cities?.map((c: any) => c.name).filter(Boolean) || [];
+    setProvinceCities(names);
+    if (names.length > 0 && !names.includes(selectedCity)) {
+      const defaultCity =
+        matchedProvince?.center && names.includes(matchedProvince.center)
+          ? matchedProvince.center
+          : names[0];
+      setSelectedCity(defaultCity);
+    }
+  }, [selectedProvince]);
 
   // انیمیشن نرم تغییر مرحله
   const animateTransition = (callback: () => void) => {
@@ -385,15 +530,55 @@ const MandatoryScheduleWizardScreen = ({ navigation }: any) => {
     });
   };
 
-  // ثبت نهایی تمام درس‌ها، کلاس‌ها و جلسات هفتگی در سرور
+  // ثبت نهایی تمام درس‌ها، کلاس‌ها، جلسات هفتگی و استان محل خدمت در سرور
   const handleFinalSubmit = async () => {
     if (createdLessons.length < 2) {
       showWarning('حداقل ۲ درس باید ثبت شده باشد.');
       return;
     }
+    if (!selectedProvince) {
+      showWarning('لطفاً استان محل خدمت خود را انتخاب کنید.');
+      return;
+    }
 
     setIsSubmitting(true);
     try {
+      // ۰. ذخیره استان و شهرستان محل خدمت (و تنظیم خودکار شهر اوقات شرعی)
+      if (selectedProvince && selectedCity) {
+        try {
+          const provObj = (iranCitiesData as any[]).find((p) => p.province === selectedProvince);
+          const cityObj =
+            provObj?.cities?.find((c: any) => c.name === selectedCity) || provObj?.cities?.[0];
+          if (cityObj) {
+            await AsyncStorage.setItem(
+              PRAYER_CITY_STORAGE_KEY,
+              JSON.stringify({
+                province: selectedProvince,
+                cityName: cityObj.name,
+                lat: cityObj.lat,
+                lon: cityObj.lon,
+              })
+            );
+          }
+          await NativeModules.PrayerTimesModule?.setSelectedCity?.(selectedProvince, selectedCity);
+        } catch {}
+      }
+      try {
+        await api.put('/teacher/in-service/settings', {
+          province: selectedProvince,
+          city: selectedCity,
+          inServiceNotificationsEnabled: inServiceNotifEnabled,
+        });
+      } catch (e) {
+        try {
+          await api.put('/teacher/profile', {
+            province: selectedProvince,
+            city: selectedCity,
+            inServiceNotificationsEnabled: inServiceNotifEnabled,
+          });
+        } catch {}
+      }
+
       const schoolCache: { [name: string]: string } = {};
       dbSchools.forEach(s => {
         if (s.name) schoolCache[s.name.trim()] = s._id;
@@ -449,9 +634,13 @@ const MandatoryScheduleWizardScreen = ({ navigation }: any) => {
         }
       }
 
-      showSuccess('برنامه هفتگی و کلاس‌های شما با موفقیت ذخیره شدند!');
+      showSuccess('تنظیمات اولیه و برنامه هفتگی با موفقیت ذخیره شدند!');
       setNeedsScheduleSetup(false);
-      navigation.replace('MainTabNavigator');
+      if (editMode) {
+        navigation.goBack();
+      } else {
+        navigation.replace('MainTabNavigator');
+      }
     } catch (error: any) {
       console.error('Final schedule setup error:', error);
       showError(error.response?.data?.message || 'خطا در ثبت برنامه هفتگی. دوباره تلاش کنید.');
@@ -467,17 +656,31 @@ const MandatoryScheduleWizardScreen = ({ navigation }: any) => {
       {/* هدر کاملاً راست‌چین با نوار پیشرفت */}
       <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <View style={styles.headerTitleRow}>
-          <View style={[styles.badgeIcon, { backgroundColor: colors.iconBackground }]}>
-            <Sparkles size={20} color={colors.primary} />
-          </View>
+          {editMode ? (
+            <TouchableOpacity
+              onPress={() => navigation.goBack()}
+              style={[styles.badgeIcon, { backgroundColor: colors.surfaceVariant }]}
+              activeOpacity={0.75}
+            >
+              <ChevronRight size={20} color={colors.text} />
+            </TouchableOpacity>
+          ) : (
+            <View style={[styles.badgeIcon, { backgroundColor: colors.iconBackground }]}>
+              <Sparkles size={20} color={colors.primary} />
+            </View>
+          )}
           <View style={styles.headerTextGroup}>
-            <Text style={[styles.headerTitle, { color: colors.text }]}>راه‌اندازی برنامه هفتگی و کلاس‌ها</Text>
+            <Text style={[styles.headerTitle, { color: colors.text }]}>
+              {editMode ? 'تنظیمات اولیه اپلیکیشن' : 'راه‌اندازی برنامه هفتگی و کلاس‌ها'}
+            </Text>
             <Text style={[styles.headerSubtitle, { color: colors.textLight }]}>
-              {currentStep === 1 && 'گام ۱ از ۲: تعریف درس اول'}
-              {currentStep === 2 && 'گام ۲ از ۲: تعریف درس دوم'}
-              {currentStep === 3 && 'مرور و تایید نهایی'}
+              {currentStep === 1 && 'گام ۱ از ۴: تعریف درس اول'}
+              {currentStep === 2 && 'گام ۲ از ۴: تعریف درس دوم'}
+              {currentStep === 3 && 'گام ۳ از ۴: مرور برنامه هفتگی'}
+              {currentStep === 4 && 'گام پایانی: استان، شهرستان و ضمن خدمت'}
             </Text>
           </View>
+          <View style={{ width: 38 }} />
         </View>
 
         {/* نوار پیشرفت نرم به سبک RTL */}
@@ -486,8 +689,8 @@ const MandatoryScheduleWizardScreen = ({ navigation }: any) => {
             style={[
               styles.progressBar,
               {
-                backgroundColor: currentStep === 3 ? colors.success : colors.primary,
-                width: currentStep === 1 ? '35%' : currentStep === 2 ? '70%' : '100%',
+                backgroundColor: currentStep === 4 ? colors.success : colors.primary,
+                width: currentStep === 1 ? '25%' : currentStep === 2 ? '50%' : currentStep === 3 ? '75%' : '100%',
               },
             ]}
           />
@@ -517,7 +720,8 @@ const MandatoryScheduleWizardScreen = ({ navigation }: any) => {
               <Text style={[styles.infoBannerText, { color: colors.primary }]}>
                 {currentStep === 1 && '📌 جهت شروع استفاده از اپلیکیشن کیتایار، تعریف حداقل ۲ درس هفتگی الزامی است.'}
                 {currentStep === 2 && '✨ یک درس دیگر وارد کنید تا برنامه هفتگی و کلاس‌های شما فعال شوند.'}
-                {currentStep === 3 && '🎉 حداقل ۲ درس الزامی تکمیل شد! اطلاعات را بررسی و تایید نمایید.'}
+                {currentStep === 3 && '🎉 برنامه کلاسی آماده است! پس از بررسی، به گام پایانی (استان محل خدمت) بروید.'}
+                {currentStep === 4 && '🎓 استان محل خدمت خود را انتخاب کنید تا اطلاعیه‌ها و تاریخ آزمون‌های ضمن خدمت استان شما به صورت خودکار در تقویم ثبت شوند.'}
               </Text>
             </View>
 
@@ -527,8 +731,10 @@ const MandatoryScheduleWizardScreen = ({ navigation }: any) => {
                 {/* ۱. بخش مدرسه (با پیش‌فرض داینامیک در مرحله ۲) */}
                 <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                   <View style={styles.cardHeaderRow}>
-                    <SchoolIcon size={20} color={colors.primary} />
-                    <Text style={[styles.cardTitle, { color: colors.text }]}>نام مدرسه</Text>
+                    <View style={styles.cardHeaderTitleGroup}>
+                      <SchoolIcon size={20} color={colors.primary} />
+                      <Text style={[styles.cardTitle, { color: colors.text }]}>نام مدرسه</Text>
+                    </View>
                   </View>
 
                   {currentStep === 2 && !isCustomSchool && firstLessonSchool ? (
@@ -971,6 +1177,229 @@ const MandatoryScheduleWizardScreen = ({ navigation }: any) => {
                 </View>
               </View>
             )}
+
+            {/* مرحله ۴ (گام پایانی پیش از اتمام مودال): انتخاب استان محل خدمت و تیک نوتیفیکیشن ضمن خدمت */}
+            {currentStep === 4 && (
+              <View>
+                <View
+                  style={[
+                    styles.card,
+                    {
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                    },
+                  ]}
+                >
+                  <View style={styles.cardHeaderRow}>
+                    <View style={styles.cardHeaderTitleGroup}>
+                      <MapPin size={20} color={colors.primary} />
+                      <Text style={[styles.cardTitle, { color: colors.text, fontSize: 15 }]}>
+                        استان محل خدمت (۳۱ استان کشور)
+                      </Text>
+                    </View>
+                  </View>
+
+                  <Text style={[styles.fieldHint, { color: colors.textLight }]}>
+                    لطفاً استان محل خدمت خود را انتخاب کنید تا دوره‌های ضمن خدمت و شهرستان‌های استان شما نمایش داده شوند:
+                  </Text>
+
+                  <View
+                    style={[
+                      styles.card,
+                      {
+                        backgroundColor: colors.background,
+                        borderColor: colors.border,
+                        marginBottom: 14,
+                        padding: 12,
+                      },
+                    ]}
+                  >
+                    <View style={styles.chipsWrapRtl}>
+                      {IRAN_PROVINCES.map((prov) => {
+                        const isSelected = selectedProvince === prov;
+                        return (
+                          <TouchableOpacity
+                            key={prov}
+                            style={[
+                              styles.chip,
+                              {
+                                backgroundColor: isSelected
+                                  ? colors.primary
+                                  : isDark
+                                  ? colors.surfaceVariant
+                                  : colors.surface,
+                                borderColor: isSelected
+                                  ? colors.primary
+                                  : colors.border,
+                              },
+                            ]}
+                            onPress={() => setSelectedProvince(prov)}
+                            activeOpacity={0.75}
+                          >
+                            <Text
+                              style={[
+                                styles.chipText,
+                                {
+                                  color: isSelected ? colors.textOnPrimary : colors.text,
+                                },
+                              ]}
+                            >
+                              {prov}
+                            </Text>
+                            {isSelected && (
+                              <Check
+                                size={14}
+                                color={colors.textOnPrimary}
+                                style={{ marginStart: 4 }}
+                              />
+                            )}
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                  </View>
+
+                  {/* انتخاب شهرستان محل خدمت (برای تنظیم خودکار اوقات شرعی) */}
+                  {provinceCities.length > 0 && (
+                    <View style={{ marginBottom: 14 }}>
+                      <View style={[styles.cardHeaderRow, { marginBottom: 8 }]}>
+                        <View style={styles.cardHeaderTitleGroup}>
+                          <MapPin size={18} color={colors.inServicePrimary} />
+                          <Text style={[styles.cardTitle, { color: colors.inServicePrimary, fontSize: 14.5 }]}>
+                            شهرستان محل خدمت (استان {selectedProvince})
+                          </Text>
+                        </View>
+                      </View>
+                      <Text style={[styles.fieldHint, { color: colors.textLight }]}>
+                        با انتخاب شهرستان، موقعیت و زمان اوقات شرعی شما به‌صورت پیش‌فرض تنظیم می‌شود و نیازی به تنظیم جداگانه نخواهید داشت:
+                      </Text>
+                      <View
+                        style={[
+                          styles.card,
+                          {
+                            backgroundColor: colors.inServiceCardBg,
+                            borderColor: colors.inServiceBorder,
+                            marginBottom: 0,
+                            padding: 12,
+                          },
+                        ]}
+                      >
+                        <View style={styles.chipsWrapRtl}>
+                          {provinceCities.map((cityName) => {
+                            const isCitySelected = selectedCity === cityName;
+                            return (
+                              <TouchableOpacity
+                                key={cityName}
+                                style={[
+                                  styles.chip,
+                                  {
+                                    backgroundColor: isCitySelected
+                                      ? colors.inServicePrimary
+                                      : isDark
+                                      ? colors.surfaceVariant
+                                      : colors.surfaceSubtle,
+                                    borderColor: isCitySelected
+                                      ? colors.inServicePrimary
+                                      : colors.border,
+                                  },
+                                ]}
+                                onPress={() => setSelectedCity(cityName)}
+                                activeOpacity={0.75}
+                              >
+                                <Text
+                                  style={[
+                                    styles.chipText,
+                                    { color: isCitySelected ? colors.textOnPrimary : colors.text },
+                                  ]}
+                                >
+                                  {cityName}
+                                </Text>
+                                {isCitySelected && (
+                                  <Check
+                                    size={14}
+                                    color={colors.textOnPrimary}
+                                    style={{ marginStart: 4 }}
+                                  />
+                                )}
+                              </TouchableOpacity>
+                            );
+                          })}
+                        </View>
+                      </View>
+                    </View>
+                  )}
+
+                  {/* تیک دریافت نوتیفیکیشن دوره‌های ضمن خدمت استان من */}
+                  <TouchableOpacity
+                    style={[
+                      styles.card,
+                      {
+                        backgroundColor: colors.inServiceCardBg,
+                        borderColor: inServiceNotifEnabled
+                          ? colors.inServicePrimary
+                          : colors.border,
+                        borderWidth: 1.5,
+                        marginBottom: 0,
+                        flexDirection: 'row-reverse',
+                        alignItems: 'center',
+                        gap: 12,
+                      },
+                    ]}
+                    onPress={() => setInServiceNotifEnabled((prev) => !prev)}
+                    activeOpacity={0.8}
+                  >
+                    <View
+                      style={{
+                        width: 24,
+                        height: 24,
+                        borderRadius: 7,
+                        borderWidth: 2,
+                        borderColor: inServiceNotifEnabled
+                          ? colors.inServicePrimary
+                          : colors.textLight,
+                        backgroundColor: inServiceNotifEnabled
+                          ? colors.inServicePrimary
+                          : 'transparent',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      {inServiceNotifEnabled && (
+                        <Check size={15} color={colors.textOnPrimary} />
+                      )}
+                    </View>
+
+                    <View style={{ flex: 1 }}>
+                      <View
+                        style={{
+                          flexDirection: 'row-reverse',
+                          alignItems: 'center',
+                          gap: 6,
+                        }}
+                      >
+                        <Bell size={16} color={colors.inServicePrimary} />
+                        <Text
+                          style={[
+                            styles.cardTitle,
+                            { color: colors.text, fontSize: 13.5 },
+                          ]}
+                        >
+                          دریافت نوتیفیکیشن و اطلاع‌رسانی دوره‌های ضمن خدمت استان من
+                        </Text>
+                      </View>
+                      <Text
+                        style={[
+                          styles.fieldHint,
+                          { color: colors.textLight, marginBottom: 0, marginTop: 4 },
+                        ]}
+                      >
+                        با فعال بودن این گزینه، به محض انتشار دوره جدید، فعال شدن ثبت‌نام یا اعلام تاریخ آزمون در استان «{selectedProvince}»، اعلان دریافت می‌کنید و تاریخ آزمون در تقویم شما ثبت می‌شود.
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            )}
           </Animated.View>
         </ScrollView>
 
@@ -1012,6 +1441,28 @@ const MandatoryScheduleWizardScreen = ({ navigation }: any) => {
           {currentStep === 3 && (
             <View style={styles.bottomBtnGroupRtl}>
               <TouchableOpacity
+                style={[styles.primaryBtnFlex, { backgroundColor: colors.primary }]}
+                onPress={() => goToStep(4)}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.primaryBtnText}>ادامه به انتخاب استان محل خدمت</Text>
+                <ChevronLeft size={20} color="#ffffff" />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.secondaryBtn, { borderColor: colors.border, backgroundColor: isDark ? '#334155' : '#f1f5f9' }]}
+                onPress={() => goToStep(2)}
+                activeOpacity={0.7}
+              >
+                <ChevronRight size={18} color={colors.text} />
+                <Text style={[styles.secondaryBtnText, { color: colors.text }]}>بازگشت</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {currentStep === 4 && (
+            <View style={styles.bottomBtnGroupRtl}>
+              <TouchableOpacity
                 style={[styles.primaryBtnFlex, { backgroundColor: colors.success }]}
                 onPress={handleFinalSubmit}
                 activeOpacity={0.8}
@@ -1021,15 +1472,17 @@ const MandatoryScheduleWizardScreen = ({ navigation }: any) => {
                   <ActivityIndicator size="small" color="#ffffff" />
                 ) : (
                   <>
-                    <Sparkles size={18} color="#ffffff" style={{ marginLeft: 6 }} />
-                    <Text style={styles.primaryBtnText}>ثبت نهایی و ورود به کیتایار</Text>
+                    <Sparkles size={18} color="#ffffff" style={{ marginStart: 6 }} />
+                    <Text style={styles.primaryBtnText}>
+                      {editMode ? 'ثبت نهایی و ذخیره تنظیمات' : 'ثبت نهایی و ورود به کیتایار'}
+                    </Text>
                   </>
                 )}
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={[styles.secondaryBtn, { borderColor: colors.border, backgroundColor: isDark ? '#334155' : '#f1f5f9' }]}
-                onPress={() => goToStep(2)}
+                onPress={() => goToStep(3)}
                 activeOpacity={0.7}
                 disabled={isSubmitting}
               >
@@ -1062,13 +1515,13 @@ const styles = StyleSheet.create({
   badgeIcon: {
     width: 38,
     height: 38,
-    borderRadius: 12,
+    borderRadius: 19,
     justifyContent: 'center',
     alignItems: 'center',
-    marginLeft: 12,
   },
   headerTextGroup: {
     flex: 1,
+    alignItems: 'center',
   },
   headerTitle: {
     fontSize: 16,
@@ -1114,10 +1567,15 @@ const styles = StyleSheet.create({
     writingDirection: 'rtl',
   },
   card: {
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
     marginBottom: 16,
+    elevation: 1,
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
   },
   cardHeaderRow: {
     flexDirection: 'row-reverse',

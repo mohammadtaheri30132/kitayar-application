@@ -5,9 +5,10 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../../context/ThemeContext';
-import { ChevronLeft, ArrowUpDown } from 'lucide-react-native';
+import { ArrowUpDown } from 'lucide-react-native';
 import { conversionData, convertUnit, CategoryId, Unit } from '../../../utils/conversion/units';
 import { CustomDropdown } from '../../../components/common/CustomDropdown';
+import { ToolHeader } from '../../../components/common/ToolHeader';
 
 const UnitConverterScreen = ({ route, navigation }: any) => {
   const { category }: { category: CategoryId } = route.params || {};
@@ -37,12 +38,7 @@ const UnitConverterScreen = ({ route, navigation }: any) => {
   if (!data) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            <ChevronLeft color={colors.text} size={24} />
-          </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: colors.text }]}>دسته‌بندی نامعتبر</Text>
-        </View>
+        <ToolHeader title="دسته‌بندی نامعتبر" />
       </SafeAreaView>
     );
   }
@@ -60,15 +56,9 @@ const UnitConverterScreen = ({ route, navigation }: any) => {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <ChevronLeft color={colors.textLight} size={24} />
-        </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>تبدیل {data.name}</Text>
-        <View style={styles.backButton} />
-      </View>
+      <ToolHeader title={`تبدیل ${data.name}`} />
 
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <ScrollView 
           contentContainerStyle={[styles.scrollContent, { paddingBottom: 80 }]}
           keyboardShouldPersistTaps="handled"

@@ -114,4 +114,46 @@ class PrayerTimesModule(private val reactContext: ReactApplicationContext) :
             promise.reject("PREF_ERROR", e.message ?: "خطا در دریافت آخرین شهر")
         }
     }
+
+    /**
+     * دریافت لیست شهرستان‌ها/شهرهای یک استان از مخزن آفلاین
+     */
+    @ReactMethod
+    fun getCitiesByProvince(provinceName: String, promise: Promise) {
+        try {
+            val cities = cityRepository.getCities(provinceName)
+            val arr = Arguments.createArray()
+            cities.forEach { city ->
+                val map = Arguments.createMap().apply {
+                    putString("name", city.name)
+                    putDouble("lat", city.lat)
+                    putDouble("lon", city.lon)
+                    putDouble("elevation", city.elevation)
+                }
+                arr.pushMap(map)
+            }
+            promise.resolve(arr)
+        } catch (e: Exception) {
+            promise.reject("CITIES_ERROR", e.message ?: "خطا در دریافت لیست شهرستان‌ها")
+        }
+    }
+
+    /**
+     * ذخیره استان و شهرستان پیش‌فرض برای اوقات شرعی
+     */
+    @ReactMethod
+    fun setSelectedCity(provinceName: String, cityName: String, promise: Promise) {
+        try {
+            val cities = cityRepository.getCities(provinceName)
+            val matched = cities.firstOrNull { it.name == cityName } ?: cities.firstOrNull()
+            if (matched != null) {
+                preferencesRepository.saveSelectedCity(provinceName, matched)
+                promise.resolve(true)
+            } else {
+                promise.resolve(false)
+            }
+        } catch (e: Exception) {
+            promise.reject("SET_CITY_ERROR", e.message ?: "خطا در ذخیره شهرستان")
+        }
+    }
 }

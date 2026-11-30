@@ -554,14 +554,14 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 16,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#0f172a',
     textAlign: 'left',
   },
   headerSubtitle: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#64748b',
     marginTop: 2,
     textAlign: 'left',
@@ -580,7 +580,7 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 12,
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#64748b',
   },
   emptyContainer: {
@@ -591,14 +591,14 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#334155',
     marginTop: 16,
   },
   emptySubtitle: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#94a3b8',
     textAlign: 'center',
     marginTop: 6,
@@ -658,7 +658,7 @@ const styles = StyleSheet.create({
   },
   studentName: {
     fontSize: 15,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#0f172a',
     textAlign: 'left',
@@ -671,13 +671,13 @@ const styles = StyleSheet.create({
   },
   onlinePendingText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     color: '#2563eb',
     fontWeight: '600',
   },
   fatherName: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#64748b',
     marginTop: 3,
     textAlign: 'left',
@@ -695,13 +695,13 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#64748b',
     marginLeft: 6,
   },
   detailValue: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     color: '#1e293b',
     fontWeight: '600',
   },
@@ -720,13 +720,13 @@ const styles = StyleSheet.create({
   },
   similarityWarningTitle: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#92400e',
   },
   similarityWarningText: {
     fontSize: 11.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#78350f',
     lineHeight: 18,
     textAlign: 'left',
@@ -751,7 +751,7 @@ const styles = StyleSheet.create({
   },
   rejectBtnText: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     fontWeight: '600',
     color: '#ef4444',
   },
@@ -760,7 +760,7 @@ const styles = StyleSheet.create({
   },
   acceptBtnText: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#ffffff',
   },
@@ -798,7 +798,7 @@ const styles = StyleSheet.create({
   },
   sheetTitle: {
     fontSize: 16,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#0f172a',
   },
@@ -817,13 +817,13 @@ const styles = StyleSheet.create({
   },
   matchScoreText: {
     fontSize: 12.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#92400e',
   },
   matchIntroText: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#475569',
     lineHeight: 20,
     marginBottom: 16,
@@ -854,7 +854,7 @@ const styles = StyleSheet.create({
   },
   compareCardTagManual: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#78716c',
   },
@@ -866,13 +866,13 @@ const styles = StyleSheet.create({
   },
   noBadgeText: {
     fontSize: 10,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     color: '#57534e',
     fontWeight: '600',
   },
   compareCardTagWeb: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#0369a1',
   },
@@ -886,13 +886,13 @@ const styles = StyleSheet.create({
   },
   verifiedPendingText: {
     fontSize: 10,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#0284c7',
     fontWeight: '700',
   },
   compareName: {
     fontSize: 15,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '800',
     color: '#0f172a',
     marginBottom: 4,
@@ -900,14 +900,14 @@ const styles = StyleSheet.create({
   },
   compareSub: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#64748b',
     marginBottom: 2,
     textAlign: 'left',
   },
   comparePhone: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     color: '#1e293b',
     fontWeight: '600',
     textAlign: 'left',
@@ -924,7 +924,7 @@ const styles = StyleSheet.create({
   },
   infoTipText: {
     fontSize: 11.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#166534',
     flex: 1,
     lineHeight: 18,
@@ -949,7 +949,7 @@ const styles = StyleSheet.create({
   sheetMergeBtnText: {
     color: '#ffffff',
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
   },
   sheetOtherBtn: {
@@ -965,7 +965,7 @@ const styles = StyleSheet.create({
   sheetOtherBtnText: {
     color: COLORS.primary,
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
   },
   sheetCancelBtn: {
@@ -975,7 +975,7 @@ const styles = StyleSheet.create({
   },
   sheetCancelBtnText: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#64748b',
   },
 });

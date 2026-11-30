@@ -79,63 +79,7 @@ interface ConversationItem {
   payoutStatus?: string;
 }
 
-const INITIAL_CONVERSATIONS: ConversationItem[] = [
-  {
-    id: 'conv-1',
-    studentName: 'سارا محمدی',
-    studentAvatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150',
-    time: '۱۰:۳۲',
-    subject: 'ریاضی',
-    grade: 'پایه نهم',
-    lastMessage: 'سلام استاد، لطفاً در مورد سوال ۳ توضیح کامل بدید...',
-    isOnline: true,
-    status: 'active',
-  },
-  {
-    id: 'conv-2',
-    studentName: 'علی رضایی',
-    studentAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
-    time: '۰۹:۴۵',
-    subject: 'فیزیک',
-    grade: 'پایه دهم',
-    lastMessage: 'در مورد این مسئله راهنمایی می‌خواستم...',
-    isOnline: true,
-    status: 'active',
-  },
-  {
-    id: 'conv-3',
-    studentName: 'نگار احمدی',
-    studentAvatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150',
-    time: '۱۷:۲۰',
-    subject: 'شیمی',
-    grade: 'پایه دهم',
-    lastMessage: 'لطفاً نکات مهم فصل ۴ رو برام بفرستید...',
-    isOnline: false,
-    status: 'active',
-  },
-  {
-    id: 'conv-4',
-    studentName: 'امیرحسین کاظمی',
-    studentAvatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=150',
-    time: 'دیروز',
-    subject: 'هندسه',
-    grade: 'پایه یازدهم',
-    lastMessage: 'خیلی ممنون استاد، پاسخ را متوجه شدم.',
-    isOnline: false,
-    status: 'closed',
-  },
-  {
-    id: 'conv-5',
-    studentName: 'مریم حسینی',
-    studentAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150',
-    time: '۳ روز پیش',
-    subject: 'زیست‌شناسی',
-    grade: 'پایه دوازدهم',
-    lastMessage: 'جلسه رفع اشکال بسیار عالی بود، سپاسگزارم.',
-    isOnline: false,
-    status: 'closed',
-  },
-];
+const INITIAL_CONVERSATIONS: ConversationItem[] = [];
 
 export interface DaySchedule {
   date: string; // Jalali YYYY-MM-DD e.g. 1405-08-25
@@ -166,7 +110,7 @@ export const TeacherCenterScreen: React.FC = () => {
   const [calJd, setCalJd] = useState<number>(todayJalali.jd);
 
   const [refreshing, setRefreshing] = useState<boolean>(false);
-  const [conversations, setConversations] = useState<ConversationItem[]>(INITIAL_CONVERSATIONS);
+  const [conversations, setConversations] = useState<ConversationItem[]>([]);
 
   // Teacher Profile & Wallet states
   const [teacherName, setTeacherName] = useState<string>('همکار گرامی');
@@ -293,23 +237,29 @@ export const TeacherCenterScreen: React.FC = () => {
         setBookedDates(booked);
       }
 
-      // Fetch conversations if available
+      // Fetch conversations if available (filter out closed ones)
       if (convRes.status === 'fulfilled' && convRes.value.data?.success && Array.isArray(convRes.value.data.data)) {
-        const serverConvs: ConversationItem[] = convRes.value.data.data.map((c: any) => ({
-          id: c._id,
-          studentName: c.studentId?.fullName || 'دانش‌آموز',
-          studentAvatar: c.studentId?.avatar || undefined,
-          time: new Date(c.updatedAt).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
-          subject: c.subject || 'پاسخ سوال',
-          grade: c.grade || 'کیتایار',
-          lastMessage: c.lastMessage || 'پیام جدید',
-          isOnline: true,
-          status: c.status === 'closed' ? 'closed' : 'active',
-          payoutStatus: c.questionRequestId?.payoutStatus,
-        }));
-        if (serverConvs.length > 0) {
-          setConversations(serverConvs);
-        }
+        const serverConvs: ConversationItem[] = convRes.value.data.data
+          .filter((c: any) => c.status !== 'closed' && c.questionRequestId?.status !== 'closed' && c.questionRequestId?.status !== 'answered' && !c.isClosed)
+          .map((c: any) => {
+            const student = c.participants?.find((p: any) => p.role === 'student') || c.studentId || c.participants?.[0] || {};
+            return {
+              id: c._id,
+              studentName: student.fullName || 'دانش‌آموز',
+              studentAvatar: student.avatar || undefined,
+              time: new Date(c.lastMessageAt || c.updatedAt).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+              subject: c.questionRequestId?.title || c.subject || 'پاسخ سوال',
+              grade: c.grade || 'کیتایار',
+              lastMessage: c.lastMessage || 'پیام جدید',
+              isOnline: true,
+              status: 'active' as const,
+              unreadCount: typeof c.unreadCounts === 'object' ? Object.values(c.unreadCounts).reduce((a: any, b: any) => Number(a) + Number(b), 0) : 0,
+              payoutStatus: c.questionRequestId?.payoutStatus,
+            };
+          });
+        setConversations(serverConvs);
+      } else {
+        setConversations([]);
       }
 
       // Fetch 5 pending broadcast / live questions
@@ -419,156 +369,217 @@ export const TeacherCenterScreen: React.FC = () => {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={fetchServerData} colors={[colors.primary]} />}
       >
-        {/* 1. ONBOARDING & EARNING REQUIREMENTS CARD */}
-        <View style={[styles.onboardingCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          {/* Top Banner Row with 3D Character Illustration */}
-          <View style={styles.onboardingHeaderRow}>
-            <View style={styles.onboardingHeaderInfo}>
-              <View style={[styles.onboardingBadge, { backgroundColor: isDark ? '#1e3a8a30' : '#eff6ff', borderColor: isDark ? '#1e40af' : '#bfdbfe' }]}>
-                <Sparkles size={12} color="#2563eb" style={{ marginLeft: 4 }} />
-                <Text style={styles.onboardingBadgeText}>راهنمای شروع درآمدزایی</Text>
+        {/* HERO BANNER (منتقل‌شده از صفحه خانه) */}
+        <TouchableOpacity
+          style={styles.heroBannerContainer}
+          activeOpacity={0.9}
+          onPress={() => navigation.navigate('OnlineClassesScreen' as never)}
+        >
+          <Image
+            source={require('../../assets/image/classBanner.png')}
+            style={styles.heroBannerImage}
+            resizeMode="cover"
+          />
+        </TouchableOpacity>
+
+        {/* Real-time Student Message Notification */}
+        {conversations.length > 0 && (
+          <View style={[styles.studentMsgBanner, { backgroundColor: isDark ? '#1e1b4b' : '#f5f3ff', borderColor: isDark ? '#4338ca' : '#c4b5fd' }]}>
+            <View style={styles.studentMsgBannerRight}>
+              <View style={styles.studentMsgAvatarWrap}>
+                {conversations[0].studentAvatar ? (
+                  <Image source={{ uri: conversations[0].studentAvatar }} style={styles.studentMsgAvatar} />
+                ) : (
+                  <View style={[styles.studentMsgAvatar, { backgroundColor: '#8b5cf6', justifyContent: 'center', alignItems: 'center' }]}>
+                    <User size={16} color="#ffffff" />
+                  </View>
+                )}
+                <View style={styles.onlineDotMini} />
               </View>
-              <Text style={[styles.onboardingTitle, { color: colors.text }]}>
-                برای شروع درآمدزایی باید این موارد را تکمیل کنید:
-              </Text>
-              <Text style={[styles.onboardingProgressText, { color: completedStepsCount === 4 ? '#16a34a' : colors.textLight }]}>
-                {completedStepsCount === 4
-                  ? 'تمامی ۴ مرحله تکمیل شدند ✓'
-                  : `${toPersianNumbers(completedStepsCount)} از ۴ مرحله تکمیل شده است`}
-              </Text>
+              <View style={styles.studentMsgTexts}>
+                <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 6 }}>
+                  <Text style={[styles.studentMsgSenderName, { color: colors.text }]}>
+                    پیام جدید از {conversations[0].studentName}
+                  </Text>
+                  <Text style={[styles.studentMsgTime, { color: colors.textLight }]}>
+                    {conversations[0].time}
+                  </Text>
+                </View>
+                <Text style={[styles.studentMsgSnippet, { color: isDark ? '#c4b5fd' : '#6d28d9' }]} numberOfLines={1}>
+                  {conversations[0].lastMessage}
+                </Text>
+              </View>
             </View>
 
-            <Image
-              source={require('../../assets/image/activecarecter.png')}
-              style={styles.onboardingCharacterImg}
-              resizeMode="contain"
-            />
-          </View>
-
-          {/* Progress Bar */}
-          <View style={[styles.progressBarTrack, { backgroundColor: isDark ? '#334155' : '#e2e8f0' }]}>
-            <View
-              style={[
-                styles.progressBarFill,
-                {
-                  width: `${(completedStepsCount / 4) * 100}%`,
-                  backgroundColor: completedStepsCount === 4 ? '#16a34a' : '#2563eb',
-                },
-              ]}
-            />
-          </View>
-
-          {/* 4 Interactive Checklist Steps */}
-          <View style={styles.checklistWrap}>
-            {/* ۱- تکمیل رزومه */}
             <TouchableOpacity
-              style={[styles.checklistItem, { backgroundColor: isDark ? '#1e293b' : '#f8fafc', borderColor: colors.border }]}
-              onPress={() => navigation.navigate('ProfileScreen', { activeTab: 'resume' })}
-              activeOpacity={0.75}
+              style={styles.studentMsgActionBtn}
+              onPress={() =>
+                navigation.navigate('TeacherChatScreen', {
+                  conversationId: conversations[0].id,
+                  title: conversations[0].studentName,
+                  studentAvatar: conversations[0].studentAvatar,
+                })
+              }
+              activeOpacity={0.85}
             >
-              <View style={styles.checklistLeft}>
-                <ChevronLeft size={16} color={colors.textLight} />
-                <Text style={[styles.checklistStatusBadgeText, { color: onboardingStatus.hasResume ? '#16a34a' : '#ea580c' }]}>
-                  {onboardingStatus.hasResume ? 'تکمیل شده' : 'اقدام کنید'}
-                </Text>
-              </View>
-              <View style={styles.checklistRight}>
-                <View style={styles.checklistTextCol}>
-                  <Text style={[styles.checklistTitle, { color: colors.text }]}>۱. تکمیل رزومه</Text>
-                  <Text style={[styles.checklistDesc, { color: colors.textLight }]}>سوابق تحصیلی، شغلی و بیوگرافی</Text>
-                </View>
-                <View style={[styles.checkIconCircle, { backgroundColor: onboardingStatus.hasResume ? '#dcfce7' : '#ffedd5' }]}>
-                  {onboardingStatus.hasResume ? (
-                    <CheckCircle2 size={18} color="#16a34a" />
-                  ) : (
-                    <AlertCircle size={18} color="#ea580c" />
-                  )}
-                </View>
-              </View>
-            </TouchableOpacity>
-
-            {/* ۲- افزودن پست و نمونه کار */}
-            <TouchableOpacity
-              style={[styles.checklistItem, { backgroundColor: isDark ? '#1e293b' : '#f8fafc', borderColor: colors.border }]}
-              onPress={() => navigation.navigate('NewPostScreen')}
-              activeOpacity={0.75}
-            >
-              <View style={styles.checklistLeft}>
-                <ChevronLeft size={16} color={colors.textLight} />
-                <Text style={[styles.checklistStatusBadgeText, { color: onboardingStatus.hasPosts ? '#16a34a' : '#ea580c' }]}>
-                  {onboardingStatus.hasPosts ? 'تکمیل شده' : 'اقدام کنید'}
-                </Text>
-              </View>
-              <View style={styles.checklistRight}>
-                <View style={styles.checklistTextCol}>
-                  <Text style={[styles.checklistTitle, { color: colors.text }]}>۲. افزودن پست و نمونه کار</Text>
-                  <Text style={[styles.checklistDesc, { color: colors.textLight }]}>معرفی تدریس و انتشار محتوا در تعامل</Text>
-                </View>
-                <View style={[styles.checkIconCircle, { backgroundColor: onboardingStatus.hasPosts ? '#dcfce7' : '#ffedd5' }]}>
-                  {onboardingStatus.hasPosts ? (
-                    <CheckCircle2 size={18} color="#16a34a" />
-                  ) : (
-                    <AlertCircle size={18} color="#ea580c" />
-                  )}
-                </View>
-              </View>
-            </TouchableOpacity>
-
-            {/* ۳- تنظیم برنامه تدریس */}
-            <TouchableOpacity
-              style={[styles.checklistItem, { backgroundColor: isDark ? '#1e293b' : '#f8fafc', borderColor: colors.border }]}
-              onPress={() => navigation.navigate('TeacherScheduleScreen')}
-              activeOpacity={0.75}
-            >
-              <View style={styles.checklistLeft}>
-                <ChevronLeft size={16} color={colors.textLight} />
-                <Text style={[styles.checklistStatusBadgeText, { color: onboardingStatus.hasSchedule ? '#16a34a' : '#ea580c' }]}>
-                  {onboardingStatus.hasSchedule ? 'تکمیل شده' : 'اقدام کنید'}
-                </Text>
-              </View>
-              <View style={styles.checklistRight}>
-                <View style={styles.checklistTextCol}>
-                  <Text style={[styles.checklistTitle, { color: colors.text }]}>۳. تنظیم برنامه تدریس</Text>
-                  <Text style={[styles.checklistDesc, { color: colors.textLight }]}>تعیین روزها و ساعات حضور در هفته</Text>
-                </View>
-                <View style={[styles.checkIconCircle, { backgroundColor: onboardingStatus.hasSchedule ? '#dcfce7' : '#ffedd5' }]}>
-                  {onboardingStatus.hasSchedule ? (
-                    <CheckCircle2 size={18} color="#16a34a" />
-                  ) : (
-                    <AlertCircle size={18} color="#ea580c" />
-                  )}
-                </View>
-              </View>
-            </TouchableOpacity>
-
-            {/* ۴- مقطع تحصیلی تدریس */}
-            <TouchableOpacity
-              style={[styles.checklistItem, { backgroundColor: isDark ? '#1e293b' : '#f8fafc', borderColor: colors.border }]}
-              onPress={() => navigation.navigate('OnlineClassSettingsScreen')}
-              activeOpacity={0.75}
-            >
-              <View style={styles.checklistLeft}>
-                <ChevronLeft size={16} color={colors.textLight} />
-                <Text style={[styles.checklistStatusBadgeText, { color: onboardingStatus.hasEducation ? '#16a34a' : '#ea580c' }]}>
-                  {onboardingStatus.hasEducation ? 'تکمیل شده' : 'اقدام کنید'}
-                </Text>
-              </View>
-              <View style={styles.checklistRight}>
-                <View style={styles.checklistTextCol}>
-                  <Text style={[styles.checklistTitle, { color: colors.text }]}>۴. مقطع تحصیلی تدریس</Text>
-                  <Text style={[styles.checklistDesc, { color: colors.textLight }]}>انتخاب مقاطع و دروس تخصصی تدریس</Text>
-                </View>
-                <View style={[styles.checkIconCircle, { backgroundColor: onboardingStatus.hasEducation ? '#dcfce7' : '#ffedd5' }]}>
-                  {onboardingStatus.hasEducation ? (
-                    <CheckCircle2 size={18} color="#16a34a" />
-                  ) : (
-                    <AlertCircle size={18} color="#ea580c" />
-                  )}
-                </View>
-              </View>
+              <Text style={styles.studentMsgActionBtnText}>مشاهده</Text>
+              <ChevronLeft size={15} color="#ffffff" />
             </TouchableOpacity>
           </View>
-        </View>
+        )}
+
+        {/* 1. ONBOARDING & EARNING REQUIREMENTS CARD (Hidden when completed) */}
+        {completedStepsCount < 4 && (
+          <View style={[styles.onboardingCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            {/* Top Banner Row with 3D Character Illustration */}
+            <View style={styles.onboardingHeaderRow}>
+              <View style={styles.onboardingHeaderInfo}>
+                <View style={[styles.onboardingBadge, { backgroundColor: isDark ? '#1e3a8a30' : '#eff6ff', borderColor: isDark ? '#1e40af' : '#bfdbfe' }]}>
+                  <Sparkles size={12} color="#2563eb" style={{ marginLeft: 4 }} />
+                  <Text style={styles.onboardingBadgeText}>راهنمای شروع درآمدزایی</Text>
+                </View>
+                <Text style={[styles.onboardingTitle, { color: colors.text }]}>
+                  برای شروع درآمدزایی باید این موارد را تکمیل کنید:
+                </Text>
+                <Text style={[styles.onboardingProgressText, { color: completedStepsCount === 4 ? '#16a34a' : colors.textLight }]}>
+                  {completedStepsCount === 4
+                    ? 'تمامی ۴ مرحله تکمیل شدند ✓'
+                    : `${toPersianNumbers(completedStepsCount)} از ۴ مرحله تکمیل شده است`}
+                </Text>
+              </View>
+
+              <Image
+                source={require('../../assets/image/activecarecter.png')}
+                style={styles.onboardingCharacterImg}
+                resizeMode="contain"
+              />
+            </View>
+
+            {/* Progress Bar */}
+            <View style={[styles.progressBarTrack, { backgroundColor: isDark ? '#334155' : '#e2e8f0' }]}>
+              <View
+                style={[
+                  styles.progressBarFill,
+                  {
+                    width: `${(completedStepsCount / 4) * 100}%`,
+                    backgroundColor: completedStepsCount === 4 ? '#16a34a' : '#2563eb',
+                  },
+                ]}
+              />
+            </View>
+
+            {/* 4 Interactive Checklist Steps */}
+            <View style={styles.checklistWrap}>
+              {/* ۱- تکمیل رزومه */}
+              <TouchableOpacity
+                style={[styles.checklistItem, { backgroundColor: isDark ? '#1e293b' : '#f8fafc', borderColor: colors.border }]}
+                onPress={() => navigation.navigate('ProfileScreen', { activeTab: 'resume' })}
+                activeOpacity={0.75}
+              >
+                <View style={styles.checklistLeft}>
+                  <ChevronLeft size={16} color={colors.textLight} />
+                  <Text style={[styles.checklistStatusBadgeText, { color: onboardingStatus.hasResume ? '#16a34a' : '#ea580c' }]}>
+                    {onboardingStatus.hasResume ? 'تکمیل شده' : 'اقدام کنید'}
+                  </Text>
+                </View>
+                <View style={styles.checklistRight}>
+                  <View style={styles.checklistTextCol}>
+                    <Text style={[styles.checklistTitle, { color: colors.text }]}>۱. تکمیل رزومه</Text>
+                    <Text style={[styles.checklistDesc, { color: colors.textLight }]}>سوابق تحصیلی، شغلی و بیوگرافی</Text>
+                  </View>
+                  <View style={[styles.checkIconCircle, { backgroundColor: onboardingStatus.hasResume ? '#dcfce7' : '#ffedd5' }]}>
+                    {onboardingStatus.hasResume ? (
+                      <CheckCircle2 size={18} color="#16a34a" />
+                    ) : (
+                      <AlertCircle size={18} color="#ea580c" />
+                    )}
+                  </View>
+                </View>
+              </TouchableOpacity>
+
+              {/* ۲- افزودن پست و نمونه کار */}
+              <TouchableOpacity
+                style={[styles.checklistItem, { backgroundColor: isDark ? '#1e293b' : '#f8fafc', borderColor: colors.border }]}
+                onPress={() => navigation.navigate('NewPostScreen')}
+                activeOpacity={0.75}
+              >
+                <View style={styles.checklistLeft}>
+                  <ChevronLeft size={16} color={colors.textLight} />
+                  <Text style={[styles.checklistStatusBadgeText, { color: onboardingStatus.hasPosts ? '#16a34a' : '#ea580c' }]}>
+                    {onboardingStatus.hasPosts ? 'تکمیل شده' : 'اقدام کنید'}
+                  </Text>
+                </View>
+                <View style={styles.checklistRight}>
+                  <View style={styles.checklistTextCol}>
+                    <Text style={[styles.checklistTitle, { color: colors.text }]}>۲. افزودن پست و نمونه کار</Text>
+                    <Text style={[styles.checklistDesc, { color: colors.textLight }]}>معرفی تدریس و انتشار محتوا در تعامل</Text>
+                  </View>
+                  <View style={[styles.checkIconCircle, { backgroundColor: onboardingStatus.hasPosts ? '#dcfce7' : '#ffedd5' }]}>
+                    {onboardingStatus.hasPosts ? (
+                      <CheckCircle2 size={18} color="#16a34a" />
+                    ) : (
+                      <AlertCircle size={18} color="#ea580c" />
+                    )}
+                  </View>
+                </View>
+              </TouchableOpacity>
+
+              {/* ۳- تنظیم برنامه تدریس و کلاس آنلاین */}
+              <TouchableOpacity
+                style={[styles.checklistItem, { backgroundColor: isDark ? '#1e293b' : '#f8fafc', borderColor: colors.border }]}
+                onPress={() => navigation.navigate('OnlineClassSettingsScreen')}
+                activeOpacity={0.75}
+              >
+                <View style={styles.checklistLeft}>
+                  <ChevronLeft size={16} color={colors.textLight} />
+                  <Text style={[styles.checklistStatusBadgeText, { color: onboardingStatus.hasSchedule ? '#16a34a' : '#ea580c' }]}>
+                    {onboardingStatus.hasSchedule ? 'تکمیل شده' : 'اقدام کنید'}
+                  </Text>
+                </View>
+                <View style={styles.checklistRight}>
+                  <View style={styles.checklistTextCol}>
+                    <Text style={[styles.checklistTitle, { color: colors.text }]}>۳. تنظیم برنامه تدریس و کلاس آنلاین</Text>
+                    <Text style={[styles.checklistDesc, { color: colors.textLight }]}>تعیین روزها، ساعات کاری، مقطع و تعرفه</Text>
+                  </View>
+                  <View style={[styles.checkIconCircle, { backgroundColor: onboardingStatus.hasSchedule ? '#dcfce7' : '#ffedd5' }]}>
+                    {onboardingStatus.hasSchedule ? (
+                      <CheckCircle2 size={18} color="#16a34a" />
+                    ) : (
+                      <AlertCircle size={18} color="#ea580c" />
+                    )}
+                  </View>
+                </View>
+              </TouchableOpacity>
+
+              {/* ۴- مقطع تحصیلی تدریس */}
+              <TouchableOpacity
+                style={[styles.checklistItem, { backgroundColor: isDark ? '#1e293b' : '#f8fafc', borderColor: colors.border }]}
+                onPress={() => navigation.navigate('OnlineClassSettingsScreen')}
+                activeOpacity={0.75}
+              >
+                <View style={styles.checklistLeft}>
+                  <ChevronLeft size={16} color={colors.textLight} />
+                  <Text style={[styles.checklistStatusBadgeText, { color: onboardingStatus.hasEducation ? '#16a34a' : '#ea580c' }]}>
+                    {onboardingStatus.hasEducation ? 'تکمیل شده' : 'اقدام کنید'}
+                  </Text>
+                </View>
+                <View style={styles.checklistRight}>
+                  <View style={styles.checklistTextCol}>
+                    <Text style={[styles.checklistTitle, { color: colors.text }]}>۴. مقطع تحصیلی تدریس</Text>
+                    <Text style={[styles.checklistDesc, { color: colors.textLight }]}>انتخاب مقاطع و دروس تخصصی تدریس</Text>
+                  </View>
+                  <View style={[styles.checkIconCircle, { backgroundColor: onboardingStatus.hasEducation ? '#dcfce7' : '#ffedd5' }]}>
+                    {onboardingStatus.hasEducation ? (
+                      <CheckCircle2 size={18} color="#16a34a" />
+                    ) : (
+                      <AlertCircle size={18} color="#ea580c" />
+                    )}
+                  </View>
+                </View>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
 
         {/* 4. TUTORIAL VIDEO BOX */}
         <TouchableOpacity
@@ -862,6 +873,90 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingBottom: 40,
     gap: 16,
+  },
+  heroBannerContainer: {
+    width: '100%',
+    aspectRatio: 16 / 9,
+    borderRadius: 20,
+    overflow: 'hidden',
+    elevation: 1,
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+  },
+  heroBannerImage: {
+    width: '100%',
+    height: '100%',
+  },
+  // Real-time Student Message Notification Banner
+  studentMsgBanner: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 12,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    marginBottom: 4,
+  },
+  studentMsgBannerRight: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+    marginEnd: 8,
+  },
+  studentMsgAvatarWrap: {
+    position: 'relative',
+    width: 40,
+    height: 40,
+  },
+  studentMsgAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+  },
+  onlineDotMini: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#16a34a',
+    borderWidth: 1.5,
+    borderColor: '#ffffff',
+  },
+  studentMsgTexts: {
+    flex: 1,
+    alignItems: 'flex-end',
+  },
+  studentMsgSenderName: {
+    fontSize: 12.5,
+    fontFamily: FONT_FAMILY.bold,
+  },
+  studentMsgTime: {
+    fontSize: 10.5,
+    fontFamily: FONT_FAMILY.regular,
+  },
+  studentMsgSnippet: {
+    fontSize: 12,
+    fontFamily: FONT_FAMILY.medium,
+    marginTop: 2,
+  },
+  studentMsgActionBtn: {
+    backgroundColor: '#7c3aed',
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 4,
+  },
+  studentMsgActionBtnText: {
+    color: '#ffffff',
+    fontSize: 12,
+    fontFamily: FONT_FAMILY.bold,
   },
   // Top Header
   header: {

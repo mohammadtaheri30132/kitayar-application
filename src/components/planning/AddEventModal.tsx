@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#f1f5f9',
   },
   headerTitle: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     fontSize: 16,
     textAlign: 'right',
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   dateText: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     color: '#1e3a8a',
     marginRight: 8,
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   label: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     fontSize: 14,
     marginBottom: 8,
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 12,
     padding: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 14,
     marginBottom: 20,
     textAlign: 'right',
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   typeText: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 13,
   },
   row: {
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   cancelBtnText: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     fontSize: 15,
   },
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
   },
   saveBtnText: {
     color: '#fff',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     fontSize: 15,
   }

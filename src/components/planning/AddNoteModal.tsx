@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     textAlign: 'right',
   },
   form: {
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 14,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     marginBottom: 8,
     marginTop: 16,
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 14,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     textAlign: 'right',
   },
   switchRow: {
@@ -324,12 +324,12 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
   pickerLabel: {
     textAlign: 'center',
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#64748b',
     marginBottom: 4
   },
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
   },
   pickerItemText: {
     fontSize: 14,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#475569'
   },
   pickerItemTextSelected: {
@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   }
 });
 

@@ -11,6 +11,7 @@ import { Share2, Eye, Trash2, Download, Maximize } from 'lucide-react-native';
 import FilePickerModule from '../../native/FilePicker';
 import { saveToolHistory, getToolHistory, deleteToolHistory } from '../../services/ToolHistoryManager';
 import { COLORS } from '../../theme/colors';
+import { ToolHeader } from '../../components/common/ToolHeader';
 
 const { FileShareModule, FileSaverModule, ImageResizeModule } = NativeModules;
 const TOOL_ID = 'IMAGE_RESIZER';
@@ -107,7 +108,8 @@ const ImageResizeScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ToolHeader title="تغییر ابعاد عکس" />
+      <KeyboardAvoidingView style={{ flex: 1, padding: 16 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <View style={styles.actionBox}>
         <View style={styles.actionHeader}>
           <Maximize color={COLORS.primary} size={35} />
@@ -197,8 +199,20 @@ const ImageResizeScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background, padding: 16 },
-  actionBox: { backgroundColor: '#fff', padding: 20, borderRadius: 15, elevation: 3, marginBottom: 25 },
+  container: { flex: 1, backgroundColor: COLORS.background },
+  actionBox: {
+    backgroundColor: '#fff',
+    padding: 20,
+    borderRadius: 20,
+    elevation: 1,
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    marginBottom: 25,
+  },
   actionHeader: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', marginBottom: 20, gap: 10 },
   actionTitle: { fontSize: 20, fontWeight: 'bold', color: '#2c3e50' },
   convertButton: { backgroundColor: COLORS.primary, padding: 15, borderRadius: 10, alignItems: 'center' },

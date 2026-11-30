@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  FlatList,
   TextInput,
   ActivityIndicator,
   Switch,
@@ -362,26 +363,31 @@ export const CreateSmartExamScreen = ({ route, navigation }: any) => {
         <View style={{ width: 32 }} />
       </View>
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {/* ۱. انتخاب کلاس و مدرسه */}
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={styles.cardHeaderRow}>
             <Text style={[styles.cardTitle, { color: colors.text }]}>۱. انتخاب کلاس و مدرسه</Text>
             {currentClass?.code ? (
-              <Text style={{ fontSize: 11, fontFamily: 'IRANSansX', color: '#6366f1' }}>
+              <Text style={{ fontSize: 11, fontFamily: 'Estedad-FD-Regular', color: '#6366f1' }}>
                 شناسه کلاس: {toPersianNumbers(currentClass.code)}
               </Text>
             ) : null}
           </View>
 
           <Text style={[styles.inputLabel, { color: colors.text, marginTop: 4 }]}>کلاس مربوطه *</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsScroll}>
-            {classrooms.map((cls) => {
+          <FlatList
+            horizontal
+            inverted
+            data={classrooms}
+            keyExtractor={(cls) => cls._id}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.chipsScroll}
+            renderItem={({ item: cls }) => {
               const isSelected = selectedClassId === cls._id;
               return (
                 <TouchableOpacity
-                  key={cls._id}
                   style={[
                     styles.classChip,
                     {
@@ -402,8 +408,8 @@ export const CreateSmartExamScreen = ({ route, navigation }: any) => {
                   </Text>
                 </TouchableOpacity>
               );
-            })}
-          </ScrollView>
+            }}
+          />
 
           {/* نام مدرسه */}
           <View style={styles.schoolContainer}>
@@ -414,12 +420,17 @@ export const CreateSmartExamScreen = ({ route, navigation }: any) => {
 
             {/* در صورت وجود لیست مدارس ثبت‌شده، انتخاب سریع با چیپ‌ها */}
             {schools.length > 0 && (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.schoolChipsScroll}>
-                {schools.map((sch) => {
+              <FlatList
+                horizontal
+                inverted
+                data={schools}
+                keyExtractor={(sch) => sch._id || sch.name}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.schoolChipsScroll}
+                renderItem={({ item: sch }) => {
                   const isSelected = schoolName === sch.name;
                   return (
                     <TouchableOpacity
-                      key={sch._id || sch.name}
                       style={[
                         styles.schoolChip,
                         {
@@ -440,8 +451,8 @@ export const CreateSmartExamScreen = ({ route, navigation }: any) => {
                       </Text>
                     </TouchableOpacity>
                   );
-                })}
-              </ScrollView>
+                }}
+              />
             )}
 
             <TextInput
@@ -599,7 +610,7 @@ export const CreateSmartExamScreen = ({ route, navigation }: any) => {
           <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
             <Text style={[styles.cardTitle, { color: colors.text }]}>۳. انتخاب قالب و دیزاین پاسخ‌برگ</Text>
             <View style={{ backgroundColor: '#eef2ff', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 }}>
-              <Text style={{ fontSize: 10.5, fontFamily: 'IRANSansX', color: '#4f46e5', fontWeight: 'bold' }}>
+              <Text style={{ fontSize: 10.5, fontFamily: 'Estedad-FD-Bold', color: '#4f46e5', fontWeight: 'bold' }}>
                 ۳ مدل دقیق
               </Text>
             </View>
@@ -697,7 +708,7 @@ export const CreateSmartExamScreen = ({ route, navigation }: any) => {
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
             <Text style={[styles.cardTitle, { color: colors.text }]}>۴. کلید سوالات (گزینه صحیح)</Text>
-            <Text style={{ fontSize: 11, fontFamily: 'IRANSansX', color: '#6366f1' }}>
+            <Text style={{ fontSize: 11, fontFamily: 'Estedad-FD-Regular', color: '#6366f1' }}>
               {toPersianNumbers(totalQuestions)} سوال
             </Text>
           </View>
@@ -844,7 +855,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { padding: 4 },
-  headerTitle: { fontSize: 16.5, fontWeight: 'bold', fontFamily: 'IRANSansX' },
+  headerTitle: { fontSize: 16.5, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold' },
   content: { padding: 16, paddingBottom: 100 },
   card: {
     borderRadius: 14,
@@ -861,13 +872,13 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     textAlign: 'right',
     marginBottom: 4,
   },
   cardSubtitle: {
     fontSize: 11.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     textAlign: 'right',
     marginBottom: 10,
     lineHeight: 18,
@@ -885,7 +896,7 @@ const styles = StyleSheet.create({
   },
   classChipText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
   schoolContainer: {
     marginTop: 10,
@@ -901,7 +912,7 @@ const styles = StyleSheet.create({
   },
   schoolLabelText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     fontWeight: '600',
   },
   schoolChipsScroll: {
@@ -917,11 +928,11 @@ const styles = StyleSheet.create({
   },
   schoolChipText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
   inputLabel: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     fontWeight: '600',
     textAlign: 'right',
     marginBottom: 6,
@@ -931,7 +942,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     paddingHorizontal: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 12.5,
     textAlign: 'right',
     marginBottom: 10,
@@ -946,7 +957,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   datePickerText: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 12.5,
     textAlign: 'right',
   },
@@ -971,7 +982,7 @@ const styles = StyleSheet.create({
   },
   presetBtnText: {
     fontSize: 11.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
   },
   switchRow: {
@@ -986,12 +997,12 @@ const styles = StyleSheet.create({
   switchTitle: {
     fontSize: 12,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     textAlign: 'right',
   },
   switchDesc: {
     fontSize: 10,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#64748b',
     textAlign: 'right',
     marginTop: 2,
@@ -1008,7 +1019,7 @@ const styles = StyleSheet.create({
   },
   keyQuestionNum: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     fontWeight: '600',
     width: 60,
     textAlign: 'right',
@@ -1031,18 +1042,18 @@ const styles = StyleSheet.create({
   },
   keyBubbleText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
   },
   linkActionText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#4f46e5',
     fontWeight: 'bold',
   },
   emptyStudentText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     textAlign: 'center',
     marginVertical: 10,
   },
@@ -1075,7 +1086,7 @@ const styles = StyleSheet.create({
   },
   studentSelectName: {
     fontSize: 12.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     fontWeight: '600',
   },
   generateSubmitBtn: {
@@ -1090,7 +1101,7 @@ const styles = StyleSheet.create({
   },
   generateSubmitBtnText: {
     fontSize: 13.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     color: '#ffffff',
   },
@@ -1127,12 +1138,12 @@ const styles = StyleSheet.create({
   },
   templateCardTitle: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
   },
   templateCardDesc: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     marginTop: 4,
     lineHeight: 18,
   },
@@ -1144,7 +1155,7 @@ const styles = StyleSheet.create({
   },
   recommendedBadgeText: {
     fontSize: 10,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#4338ca',
     fontWeight: 'bold',
   },

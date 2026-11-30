@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -10,7 +10,18 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
-import { ChevronRight, Bell, Info, CheckCircle, AlertTriangle, Megaphone, CheckCheck } from 'lucide-react-native';
+import { spacing, radius } from '../../theme/tokens';
+import { FONT_FAMILY } from '../../theme/typography';
+import { toPersianNumbers } from '../../utils/date/jalaliHelper';
+import {
+  ChevronRight,
+  Bell,
+  CheckCircle,
+  AlertTriangle,
+  Megaphone,
+  CheckCheck,
+  Check,
+} from 'lucide-react-native';
 import { api } from '../../api/axiosConfig';
 
 export interface TeacherNotificationItem {
@@ -26,8 +37,9 @@ export interface TeacherNotificationItem {
 }
 
 const NotificationsScreen = ({ navigation }: any) => {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const [notifications, setNotifications] = useState<TeacherNotificationItem[]>([]);
+  const [filterTab, setFilterTab] = useState<'all' | 'unread'>('all');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -51,47 +63,60 @@ const NotificationsScreen = ({ navigation }: any) => {
 
   const handleMarkAsRead = async (item: TeacherNotificationItem) => {
     if (item.isRead) return;
+    setNotifications((prev) =>
+      prev.map((n) => (n._id === item._id ? { ...n, isRead: true } : n))
+    );
     try {
       await api.post('/teacher/notifications/mark-read', { notificationIds: [item._id] });
-      setNotifications((prev) =>
-        prev.map((n) => (n._id === item._id ? { ...n, isRead: true } : n))
-      );
-    } catch (e) {
+    } catch {
       // ignore
     }
   };
 
   const handleMarkAllRead = async () => {
+    if (unreadCount === 0) return;
+    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
     try {
       await api.post('/teacher/notifications/mark-read', {});
-      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-    } catch (e) {
+    } catch {
       // ignore
     }
   };
 
-  const getIcon = (type: string, priority?: string) => {
+  const unreadCount = useMemo(
+    () => notifications.filter((n) => !n.isRead).length,
+    [notifications]
+  );
+
+  const visibleNotifications = useMemo(
+    () => (filterTab === 'unread' ? notifications.filter((n) => !n.isRead) : notifications),
+    [notifications, filterTab]
+  );
+
+  const getIconMeta = (type: string, priority?: string) => {
     if (priority === 'urgent' || priority === 'high') {
-      return <AlertTriangle color="#f59e0b" size={24} />;
+      return {
+        icon: <AlertTriangle color={colors.warning} size={20} />,
+        bg: isDark ? '#451a03' : '#fffbeb',
+      };
     }
     switch (type) {
       case 'ADMIN_ANNOUNCEMENT':
-        return <Megaphone color="#3b82f6" size={24} />;
+        return {
+          icon: <Megaphone color={colors.primary} size={20} />,
+          bg: isDark ? '#172554' : '#eff6ff',
+        };
       case 'HOMEWORK':
-        return <CheckCircle color="#10b981" size={24} />;
+        return {
+          icon: <CheckCircle color={colors.success} size={20} />,
+          bg: isDark ? '#064e3b' : '#ecfdf5',
+        };
       default:
-        return <Bell color={colors.primary} size={24} />;
+        return {
+          icon: <Bell color={colors.primary} size={20} />,
+          bg: isDark ? '#172554' : '#eff6ff',
+        };
     }
-  };
-
-  const getPriorityBadge = (priority?: string) => {
-    if (priority === 'urgent') {
-      return <Text style={[styles.priorityBadge, styles.priorityUrgent]}>فوری</Text>;
-    }
-    if (priority === 'high') {
-      return <Text style={[styles.priorityBadge, styles.priorityHigh]}>مهم</Text>;
-    }
-    return null;
   };
 
   const handleNotificationPress = (item: any) => {
@@ -107,73 +132,192 @@ const NotificationsScreen = ({ navigation }: any) => {
     }
   };
 
-  const renderItem = ({ item }: { item: TeacherNotificationItem }) => (
-    <TouchableOpacity
-      activeOpacity={0.8}
-      onPress={() => handleNotificationPress(item)}
-      style={[
-        styles.notificationCard,
-        {
-          backgroundColor: item.isRead ? colors.surface : '#1e293b',
-          borderColor: item.isRead ? colors.border : '#38bdf8',
-          borderWidth: item.isRead ? 1 : 1.5,
-        },
-      ]}
-    >
-      <View style={styles.iconContainer}>{getIcon(item.type, item.priority)}</View>
+  const renderItem = ({ item }: { item: TeacherNotificationItem }) => {
+    const iconMeta = getIconMeta(item.type, item.priority);
+    // استفاده از رنگ کاملاً مات برای جلوگیری از باگ پس‌زمینه تیره با elevation در اندروید
+    const cardBg = item.isRead
+      ? colors.surface
+      : isDark
+      ? '#1e293b'
+      : '#eff6ff';
+    const cardBorder = item.isRead
+      ? colors.border
+      : isDark
+      ? '#3b82f6'
+      : '#bfdbfe';
 
-      <View style={styles.contentContainer}>
-        <View style={styles.headerRow}>
-          <View style={styles.titleArea}>
-            <Text style={[styles.title, { color: colors.text }]}>{item.title}</Text>
-            {getPriorityBadge(item.priority)}
+    return (
+      <TouchableOpacity
+        activeOpacity={0.85}
+        onPress={() => handleNotificationPress(item)}
+        style={[
+          styles.notificationCard,
+          styles.softShadow,
+          { backgroundColor: cardBg, borderColor: cardBorder },
+        ]}
+      >
+        <View style={styles.cardTopRow}>
+          <View style={[styles.iconBox, { backgroundColor: iconMeta.bg }]}>{iconMeta.icon}</View>
+
+          <View style={styles.contentContainer}>
+            <View style={styles.headerRow}>
+              <View style={styles.titleArea}>
+                <Text style={[styles.title, { color: colors.text }]}>{item.title}</Text>
+                {!item.isRead && (
+                  <View style={[styles.newBadge, { backgroundColor: colors.primary }]}>
+                    <Text style={[styles.newBadgeText, { color: colors.textOnPrimary }]}>
+                      جدید
+                    </Text>
+                  </View>
+                )}
+                {item.priority === 'urgent' && (
+                  <View style={[styles.priorityBadge, { backgroundColor: colors.dangerLight }]}>
+                    <Text style={[styles.priorityText, { color: colors.danger }]}>فوری</Text>
+                  </View>
+                )}
+                {item.priority === 'high' && (
+                  <View style={[styles.priorityBadge, { backgroundColor: colors.warningLight }]}>
+                    <Text style={[styles.priorityText, { color: colors.warning }]}>مهم</Text>
+                  </View>
+                )}
+              </View>
+              <Text style={[styles.time, { color: colors.textLight }]}>
+                {toPersianNumbers(new Date(item.createdAt).toLocaleDateString('fa-IR'))}
+              </Text>
+            </View>
+
+            <Text style={[styles.message, { color: colors.text }]}>{item.body}</Text>
+
+            {item.senderName ? (
+              <Text style={[styles.senderNote, { color: colors.textLight }]}>
+                فرستنده: {item.senderName}
+              </Text>
+            ) : null}
           </View>
-          <Text style={[styles.time, { color: colors.textLight }]}>
-            {new Date(item.createdAt).toLocaleDateString('fa-IR')}
-          </Text>
         </View>
 
-        <Text style={[styles.message, { color: colors.text }]}>{item.body}</Text>
-
-        {item.senderName ? (
-          <Text style={styles.senderNote}>فرستنده: {item.senderName}</Text>
-        ) : null}
-      </View>
-
-      {!item.isRead && <View style={styles.unreadDot} />}
-    </TouchableOpacity>
-  );
+        {!item.isRead && (
+          <View style={[styles.cardFooter, { borderTopColor: cardBorder }]}>
+            <TouchableOpacity
+              style={[styles.markReadBtn, { backgroundColor: colors.primary }]}
+              onPress={() => handleMarkAsRead(item)}
+              activeOpacity={0.8}
+            >
+              <Check size={14} color={colors.textOnPrimary} />
+              <Text style={[styles.markReadBtnText, { color: colors.textOnPrimary }]}>
+                مشاهده شد
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-      {/* Header */}
-      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <ChevronRight color={colors.text} size={28} />
+      {/* هدر استاندارد سبک اکستنشن */}
+      <View
+        style={[
+          styles.header,
+          { backgroundColor: colors.surface, borderBottomColor: colors.border },
+        ]}
+      >
+        <TouchableOpacity
+          style={[styles.iconCircleBtn, { backgroundColor: colors.surfaceVariant }]}
+          onPress={() => navigation.goBack()}
+          activeOpacity={0.75}
+        >
+          <ChevronRight color={colors.text} size={22} />
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>اعلان‌های کیتایار</Text>
-        <TouchableOpacity onPress={handleMarkAllRead} style={styles.markAllBtn}>
-          <CheckCheck size={20} color={colors.primary} />
+
+        <View style={styles.headerCenter}>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>اعلان‌های کیتایار</Text>
+          <Text style={[styles.headerSubtitle, { color: colors.textLight }]}>
+            {unreadCount > 0
+              ? `${toPersianNumbers(String(unreadCount))} اعلان خوانده‌نشده`
+              : 'همه اعلان‌ها خوانده شده‌اند'}
+          </Text>
+        </View>
+
+        <TouchableOpacity
+          onPress={handleMarkAllRead}
+          style={[
+            styles.iconCircleBtn,
+            { backgroundColor: unreadCount > 0 ? colors.primaryLight : colors.surfaceVariant },
+          ]}
+          activeOpacity={0.8}
+          disabled={unreadCount === 0}
+        >
+          <CheckCheck
+            size={18}
+            color={unreadCount > 0 ? colors.primary : colors.textMuted}
+          />
         </TouchableOpacity>
+      </View>
+
+      {/* تب‌های کپسولی فیلتر */}
+      <View style={styles.tabsWrapper}>
+        <View style={[styles.segmentedContainer, { backgroundColor: colors.surfaceVariant }]}>
+          {[
+            { id: 'all', label: `همه (${toPersianNumbers(notifications.length)})` },
+            { id: 'unread', label: `خوانده‌نشده (${toPersianNumbers(unreadCount)})` },
+          ].map((tab) => {
+            const active = filterTab === tab.id;
+            return (
+              <TouchableOpacity
+                key={tab.id}
+                style={[
+                  styles.segmentedTab,
+                  active && [styles.softShadow, { backgroundColor: colors.primary }],
+                ]}
+                onPress={() => setFilterTab(tab.id as any)}
+                activeOpacity={0.8}
+              >
+                <Text
+                  style={[
+                    styles.segmentedTabText,
+                    {
+                      color: active ? colors.textOnPrimary : colors.textLight,
+                      fontFamily: active ? FONT_FAMILY.bold : FONT_FAMILY.medium,
+                    },
+                  ]}
+                >
+                  {tab.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
       </View>
 
       {loading ? (
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
-      ) : notifications.length === 0 ? (
-        <View style={styles.emptyContainer}>
-          <View style={styles.emptyIconCircle}>
-            <Bell size={42} color={colors.primary} />
+      ) : visibleNotifications.length === 0 ? (
+        <View style={styles.emptyWrap}>
+          <View
+            style={[
+              styles.emptyCard,
+              styles.softShadow,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <View style={[styles.emptyIconCircle, { backgroundColor: colors.primaryLight }]}>
+              <Bell size={30} color={colors.primary} />
+            </View>
+            <Text style={[styles.emptyTitle, { color: colors.text }]}>
+              {filterTab === 'unread' ? 'اعلان خوانده‌نشده‌ای ندارید' : 'هیچ اعلانی ندارید'}
+            </Text>
+            <Text style={[styles.emptySubtitle, { color: colors.textLight }]}>
+              اعلان‌های ارسالی مدیریت، بخشنامه‌ها و پیام‌های پشتیبانی در این بخش نمایش داده می‌شوند.
+            </Text>
           </View>
-          <Text style={[styles.emptyTitle, { color: colors.text }]}>هیچ اعلانی ندارید</Text>
-          <Text style={styles.emptySubtitle}>
-            اعلان‌های ارسالی مدیریت و بخشنامه‌ها در این بخش نمایش داده می‌شوند.
-          </Text>
         </View>
       ) : (
         <FlatList
-          data={notifications}
+          data={visibleNotifications}
           keyExtractor={(item) => item._id}
           renderItem={renderItem}
           contentContainerStyle={styles.listContent}
@@ -186,6 +330,7 @@ const NotificationsScreen = ({ navigation }: any) => {
                 fetchNotifications();
               }}
               colors={[colors.primary]}
+              tintColor={colors.primary}
             />
           }
         />
@@ -195,132 +340,202 @@ const NotificationsScreen = ({ navigation }: any) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  container: { flex: 1 },
+  softShadow: {
+    elevation: 1,
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
   },
   header: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingHorizontal: spacing.base,
+    paddingVertical: spacing.md,
     borderBottomWidth: 1,
-    elevation: 2,
   },
-  backButton: {
-    padding: 4,
+  iconCircleBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerCenter: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
   },
   headerTitle: {
     fontSize: 17,
-    fontWeight: 'bold',
+    fontFamily: FONT_FAMILY.bold,
+    textAlign: 'center',
   },
-  markAllBtn: {
-    padding: 6,
+  headerSubtitle: {
+    fontSize: 11.5,
+    fontFamily: FONT_FAMILY.regular,
+    textAlign: 'center',
+    fontVariant: ['tabular-nums'],
+  },
+  tabsWrapper: {
+    paddingHorizontal: spacing.base,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xs,
+  },
+  segmentedContainer: {
+    flexDirection: 'row-reverse',
+    borderRadius: radius.full,
+    padding: 4,
+    gap: 4,
+  },
+  segmentedTab: {
+    flex: 1,
+    paddingVertical: 8,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  segmentedTabText: {
+    fontSize: 12.5,
+    fontVariant: ['tabular-nums'],
   },
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  emptyContainer: {
+  emptyWrap: {
     flex: 1,
     justifyContent: 'center',
+    paddingHorizontal: spacing.xl,
+  },
+  emptyCard: {
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    padding: spacing.xl,
     alignItems: 'center',
-    paddingHorizontal: 32,
-    gap: 10,
+    gap: spacing.sm,
   },
   emptyIconCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    width: 64,
+    height: 64,
+    borderRadius: radius.full,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: spacing.xs,
   },
   emptyTitle: {
-    fontSize: 17,
-    fontWeight: 'bold',
+    fontSize: 16,
+    fontFamily: FONT_FAMILY.bold,
+    textAlign: 'center',
   },
   emptySubtitle: {
-    fontSize: 13,
-    color: '#94a3b8',
+    fontSize: 12.5,
+    fontFamily: FONT_FAMILY.regular,
     textAlign: 'center',
-    lineHeight: 20,
+    lineHeight: 21,
   },
   listContent: {
-    padding: 16,
-    gap: 12,
+    padding: spacing.base,
+    gap: spacing.md,
+    paddingBottom: 32,
   },
   notificationCard: {
-    flexDirection: 'row',
-    padding: 14,
-    borderRadius: 16,
-    alignItems: 'flex-start',
-    elevation: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
+    padding: spacing.base,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    gap: spacing.md,
   },
-  iconContainer: {
-    marginLeft: 12,
-    paddingTop: 2,
+  cardTopRow: {
+    flexDirection: 'row-reverse',
+    alignItems: 'flex-start',
+    gap: spacing.md,
+  },
+  iconBox: {
+    width: 42,
+    height: 42,
+    borderRadius: radius.base,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   contentContainer: {
     flex: 1,
+    gap: spacing.xs,
   },
   headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
-    marginBottom: 6,
+    justifyContent: 'space-between',
+    gap: spacing.sm,
   },
   titleArea: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
     flex: 1,
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
   },
   title: {
     fontSize: 14,
-    fontWeight: 'bold',
+    fontFamily: FONT_FAMILY.bold,
+    textAlign: 'right',
+    flexShrink: 1,
+  },
+  newBadge: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: radius.full,
+  },
+  newBadgeText: {
+    fontSize: 10,
+    fontFamily: FONT_FAMILY.bold,
   },
   priorityBadge: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: radius.full,
+  },
+  priorityText: {
     fontSize: 10,
-    paddingHorizontal: 6,
-    paddingVertical: 1.5,
-    borderRadius: 6,
-    overflow: 'hidden',
-    fontWeight: 'bold',
-  },
-  priorityUrgent: {
-    backgroundColor: '#fee2e2',
-    color: '#ef4444',
-  },
-  priorityHigh: {
-    backgroundColor: '#fef3c7',
-    color: '#d97706',
+    fontFamily: FONT_FAMILY.bold,
   },
   time: {
     fontSize: 11,
+    fontFamily: FONT_FAMILY.regular,
+    fontVariant: ['tabular-nums'],
   },
   message: {
-    fontSize: 13,
-    lineHeight: 20,
+    fontSize: 12.5,
+    fontFamily: FONT_FAMILY.regular,
+    lineHeight: 21,
+    textAlign: 'right',
   },
   senderNote: {
     fontSize: 11,
-    color: '#64748b',
-    marginTop: 6,
+    fontFamily: FONT_FAMILY.medium,
+    textAlign: 'right',
+    marginTop: 2,
   },
-  unreadDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#38bdf8',
-    marginRight: 8,
-    marginTop: 6,
+  cardFooter: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'flex-end',
+    paddingTop: spacing.sm,
+    borderTopWidth: 1,
+  },
+  markReadBtn: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radius.full,
+  },
+  markReadBtnText: {
+    fontSize: 12,
+    fontFamily: FONT_FAMILY.bold,
   },
 });
 

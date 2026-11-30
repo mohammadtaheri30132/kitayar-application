@@ -14,7 +14,7 @@ import {
 import { showError, showWarning, showSuccess } from '../../components/feedback';
 import { api } from '../../api/axiosConfig';
 import { COLORS } from '../../theme/colors';
-import { Play, Pause } from 'lucide-react-native';
+import { Play, Pause, ChevronRight } from 'lucide-react-native';
 
 const GradeStudentScreen = ({ route, navigation }: any) => {
   // این پارامترها باید از صفحه‌ی «لیست شرکت‌کنندگان آزمون» به این صفحه پاس داده شوند
@@ -139,18 +139,18 @@ const GradeStudentScreen = ({ route, navigation }: any) => {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       
       {/* هدر صفحه */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Text style={styles.backButtonText}>🔙 بازگشت</Text>
+          <ChevronRight size={22} color={COLORS.text} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={styles.headerTitle}>تصحیح اوراق</Text>
           <Text style={styles.headerSubtitle}>{studentIdentifier}</Text>
         </View>
-        <View style={{ width: 60 }} />
+        <View style={{ width: 38 }} />
       </View>
 
       {/* لیست پاسخ‌ها */}
@@ -194,34 +194,38 @@ const styles = StyleSheet.create({
   loadingText: { marginTop: 12, color: COLORS.textLight, fontSize: 14 },
   
   header: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 20,
+    padding: 16,
     paddingTop: 40,
     backgroundColor: COLORS.surface,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
-    elevation: 2,
     zIndex: 10,
   },
   headerCenter: { alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: 'bold', color: COLORS.primary },
   headerSubtitle: { fontSize: 14, color: COLORS.text, marginTop: 2, fontWeight: 'bold', letterSpacing: 1 },
-  backButton: { padding: 8 },
+  backButton: { width: 38, height: 38, borderRadius: 9999, backgroundColor: '#f1f5f9', justifyContent: 'center', alignItems: 'center' },
   backButtonText: { color: COLORS.textLight, fontSize: 14 },
 
-  scrollContainer: { padding: 20, paddingBottom: 80 },
+  scrollContainer: { padding: 16, paddingBottom: 80 },
   
   answerCard: {
     backgroundColor: COLORS.surface,
-    borderRadius: 12,
+    borderRadius: 20,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
     borderColor: COLORS.border,
+    elevation: 1,
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
   },
-  questionHeader: { flexDirection: 'row', marginBottom: 12 },
+  questionHeader: { flexDirection: 'row-reverse', marginBottom: 12 },
   questionNumber: {
     width: 24,
     height: 24,
@@ -234,28 +238,27 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     fontSize: 12,
   },
-  questionText: { flex: 1, fontSize: 15, color: COLORS.text, textAlign: 'left', fontWeight: 'bold', lineHeight: 24 },
+  questionText: { flex: 1, fontSize: 15, color: COLORS.text, textAlign: 'right', fontWeight: 'bold', lineHeight: 24 },
   
-  responseContainer: { backgroundColor: '#f8fafc', padding: 12, borderRadius: 8, marginBottom: 8 },
-  responseLabel: { fontSize: 12, color: COLORS.textLight, marginBottom: 4, textAlign: 'left' },
-  responseText: { fontSize: 15, color: COLORS.text, textAlign: 'left', fontWeight: '500' },
+  responseContainer: { backgroundColor: '#f8fafc', padding: 12, borderRadius: 12, marginBottom: 8 },
+  responseLabel: { fontSize: 12, color: COLORS.textLight, marginBottom: 4, textAlign: 'right' },
+  responseText: { fontSize: 15, color: COLORS.text, textAlign: 'right', fontWeight: '500' },
   emptyResponse: { color: COLORS.error, fontStyle: 'italic' },
   
-  correctAnswerContainer: { backgroundColor: '#f0fdf4', padding: 12, borderRadius: 8, borderWidth: 1, borderColor: '#bbf7d0' },
-  correctLabel: { fontSize: 12, color: '#166534', marginBottom: 4, textAlign: 'left' },
-  correctText: { fontSize: 15, color: '#15803d', textAlign: 'left', fontWeight: 'bold' },
+  correctAnswerContainer: { backgroundColor: '#f0fdf4', padding: 12, borderRadius: 12, borderWidth: 1, borderColor: '#bbf7d0' },
+  correctLabel: { fontSize: 12, color: '#166534', marginBottom: 4, textAlign: 'right' },
+  correctText: { fontSize: 15, color: '#15803d', textAlign: 'right', fontWeight: 'bold' },
 
-  essayBadge: { marginTop: 8, alignSelf: 'flex-start', backgroundColor: '#eff6ff', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
+  essayBadge: { marginTop: 8, alignSelf: 'flex-end', backgroundColor: '#eff6ff', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
   essayBadgeText: { fontSize: 12, color: COLORS.secondary, fontWeight: 'bold' },
 
   footer: {
-    padding: 20,
+    padding: 16,
     backgroundColor: COLORS.surface,
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
-    elevation: 10, // سایه بالای فوتر
   },
-  scoreInputContainer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
+  scoreInputContainer: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
   scoreLabel: { fontSize: 16, fontWeight: 'bold', color: COLORS.text },
   scoreInput: {
     borderWidth: 1,

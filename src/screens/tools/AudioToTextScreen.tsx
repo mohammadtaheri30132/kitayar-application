@@ -10,6 +10,7 @@ import { Share2, Trash2, Mic, FileText, Download, Check } from 'lucide-react-nat
 
 import { saveToolHistory, getToolHistory, deleteToolHistory } from '../../services/ToolHistoryManager';
 import { COLORS } from '../../theme/colors';
+import { ToolHeader } from '../../components/common/ToolHeader';
 
 const { FileShareModule, FileSaverModule, AudioToTextModule } = NativeModules;
 const TOOL_ID = 'AUDIO_TO_TEXT';
@@ -87,7 +88,8 @@ const AudioToTextScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <ToolHeader title="تایپ صوتی" />
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, padding: 16 }}>
         <View style={styles.actionBox}>
           <View style={styles.actionHeader}>
             <Mic color={COLORS.primary} size={35} />
@@ -180,8 +182,20 @@ const AudioToTextScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background, padding: 16 },
-  actionBox: { backgroundColor: '#fff', padding: 20, borderRadius: 15, elevation: 3, marginBottom: 25 },
+  container: { flex: 1, backgroundColor: COLORS.background },
+  actionBox: {
+    backgroundColor: '#fff',
+    padding: 20,
+    borderRadius: 20,
+    elevation: 1,
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    marginBottom: 25,
+  },
   actionHeader: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', marginBottom: 10, gap: 10 },
   actionTitle: { fontSize: 18, fontWeight: 'bold', color: '#2c3e50' },
   actionDesc: { fontSize: 13, color: '#7f8c8d', textAlign: 'center', marginBottom: 20 },
@@ -191,13 +205,13 @@ const styles = StyleSheet.create({
   micText: { marginTop: 15, fontSize: 16, fontWeight: 'bold', color: COLORS.primary },
   
   editorContainer: { width: '100%' },
-  textInput: { backgroundColor: '#f8f9fa', borderWidth: 1, borderColor: '#dcdde1', borderRadius: 10, minHeight: 120, padding: 15, textAlign: 'left', fontSize: 15, color: '#2c3e50', marginBottom: 15 },
+  textInput: { backgroundColor: '#f8f9fa', borderWidth: 1, borderColor: '#dcdde1', borderRadius: 10, minHeight: 120, padding: 15, textAlign: 'right', fontSize: 15, color: '#2c3e50', marginBottom: 15 },
   editorActionsRow: { flexDirection: 'row-reverse', justifyContent: 'space-between' },
   actionBtnTextWhite: { color: '#fff', fontWeight: 'bold', fontSize: 14, marginRight: 8 },
   cancelTextBtn: { marginTop: 15, alignItems: 'center', padding: 10 },
   cancelTextBtnLabel: { color: '#e74c3c', fontSize: 14, fontWeight: 'bold' },
 
-  sectionTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 15, textAlign: 'left', color: '#333' },
+  sectionTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 15, textAlign: 'right', color: '#333' },
   historyCard: { backgroundColor: '#fff', borderRadius: 12, marginBottom: 15, elevation: 2, overflow: 'hidden', position: 'relative' },
   absoluteDeleteBtn: { position: 'absolute', top: 10, right: 10, zIndex: 10, padding: 6, backgroundColor: 'rgba(253, 237, 236, 0.9)', borderRadius: 8 },
   historyContent: { flexDirection: 'row-reverse', padding: 15, borderBottomWidth: 1, borderBottomColor: '#f1f2f6', alignItems: 'center' },

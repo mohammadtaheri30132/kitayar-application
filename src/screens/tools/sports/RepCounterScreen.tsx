@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, I18nManager } from 'react-native';
 import { RefreshCcw, Plus, Minus } from 'lucide-react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../../context/ThemeContext';
+import { ToolHeader } from '../../../components/common/ToolHeader';
 
 const RepCounterScreen = () => {
   const { colors } = useTheme();
@@ -24,7 +26,9 @@ const RepCounterScreen = () => {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <ToolHeader title="شمارنده ست و تکرار" />
+      <View style={styles.container}>
       
       <View style={styles.header}>
         <Text style={[styles.title, { color: colors.text }]}>شمارنده ست و تکرار</Text>
@@ -67,25 +71,26 @@ const RepCounterScreen = () => {
         <Text style={styles.nextSetText}>پایان ست {sets} و شروع ست جدید</Text>
       </TouchableOpacity>
 
-    </View>
+      </View>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
   header: { 
-    flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse', 
+    flexDirection: 'row-reverse', 
     justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 
   },
-  title: { fontSize: 20, fontWeight: 'bold', fontFamily: 'IRANSansX' },
-  resetBtn: { flexDirection: 'row', alignItems: 'center', padding: 8, borderRadius: 8 },
-  resetText: { fontSize: 12, fontFamily: 'IRANSansX', marginHorizontal: 4 },
+  title: { fontSize: 20, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold' },
+  resetBtn: { flexDirection: 'row-reverse', alignItems: 'center', padding: 8, borderRadius: 8 },
+  resetText: { fontSize: 12, fontFamily: 'Estedad-FD-Regular', marginHorizontal: 4 },
   
   setContainer: { 
-    padding: 16, borderRadius: 16, borderWidth: 1, alignItems: 'center', marginBottom: 24 
+    padding: 16, borderRadius: 20, borderWidth: 1, alignItems: 'center', marginBottom: 24 
   },
-  setLabel: { fontSize: 16, fontFamily: 'IRANSansX', marginBottom: 12 },
-  setControl: { flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse', alignItems: 'center', justifyContent: 'center' },
+  setLabel: { fontSize: 16, fontFamily: 'Estedad-FD-Regular', marginBottom: 12 },
+  setControl: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center' },
   smallBtn: { padding: 12, borderRadius: 12, marginHorizontal: 24 },
   setValue: { fontSize: 40, fontWeight: 'bold', fontFamily: 'monospace' },
   
@@ -93,12 +98,12 @@ const styles = StyleSheet.create({
     flex: 1, borderRadius: 32, justifyContent: 'center', alignItems: 'center', marginBottom: 24,
     shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 12, elevation: 5
   },
-  repLabel: { fontSize: 24, color: '#fff', opacity: 0.8, fontFamily: 'IRANSansX', marginBottom: 16 },
+  repLabel: { fontSize: 24, color: '#fff', opacity: 0.8, fontFamily: 'Estedad-FD-Regular', marginBottom: 16 },
   repValue: { fontSize: 120, fontWeight: 'bold', color: '#fff', fontFamily: 'monospace' },
-  tapToCount: { fontSize: 16, color: '#fff', opacity: 0.6, fontFamily: 'IRANSansX', marginTop: 16 },
+  tapToCount: { fontSize: 16, color: '#fff', opacity: 0.6, fontFamily: 'Estedad-FD-Regular', marginTop: 16 },
   
   nextSetBtn: { paddingVertical: 18, borderRadius: 16, alignItems: 'center' },
-  nextSetText: { color: '#fff', fontSize: 16, fontWeight: 'bold', fontFamily: 'IRANSansX' }
+  nextSetText: { color: '#fff', fontSize: 16, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold' }
 });
 
 export default RepCounterScreen;

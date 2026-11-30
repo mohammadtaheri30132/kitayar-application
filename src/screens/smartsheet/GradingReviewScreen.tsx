@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { padding: 4 },
-  headerTitle: { fontSize: 16, fontWeight: 'bold', fontFamily: 'IRANSansX' },
+  headerTitle: { fontSize: 16, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold' },
   content: { padding: 16, paddingBottom: 60 },
   card: {
     borderRadius: 14,
@@ -404,12 +404,12 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 13.5,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     textAlign: 'right',
   },
   cardSubtitle: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     textAlign: 'right',
     marginTop: 4,
     marginBottom: 8,
@@ -424,12 +424,12 @@ const styles = StyleSheet.create({
   studentNameText: {
     fontSize: 15.5,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     textAlign: 'right',
   },
   studentSubText: {
     fontSize: 11.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     textAlign: 'right',
     marginTop: 2,
   },
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
   },
   sheetCodeBadgeText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     color: '#6d28d9',
   },
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
   },
   scoreHeroLabel: {
     fontSize: 11.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: 'rgba(255, 255, 255, 0.85)',
     textAlign: 'right',
   },
@@ -471,12 +471,12 @@ const styles = StyleSheet.create({
   scoreHeroBigText: {
     fontSize: 28,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#ffffff',
   },
   scoreHeroMaxText: {
     fontSize: 14,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: 'rgba(255, 255, 255, 0.75)',
     marginRight: 6,
   },
@@ -490,7 +490,7 @@ const styles = StyleSheet.create({
   scorePercentText: {
     fontSize: 15,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#ffffff',
   },
   statsSummaryRow: {
@@ -507,7 +507,7 @@ const styles = StyleSheet.create({
   },
   statPillText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '600',
   },
   imagePreviewHeader: {
@@ -522,7 +522,7 @@ const styles = StyleSheet.create({
   },
   zoomButtonText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#4f46e5',
     fontWeight: 'bold',
   },
@@ -534,7 +534,7 @@ const styles = StyleSheet.create({
   },
   imageHintText: {
     fontSize: 10,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#64748b',
     textAlign: 'center',
     marginTop: 6,
@@ -554,13 +554,13 @@ const styles = StyleSheet.create({
   },
   qNumText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     textAlign: 'right',
   },
   keySubText: {
     fontSize: 9.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#059669',
     textAlign: 'right',
   },
@@ -580,7 +580,7 @@ const styles = StyleSheet.create({
   },
   reviewBubbleText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
   },
   statusCol: {
@@ -589,7 +589,7 @@ const styles = StyleSheet.create({
   },
   statusBlankText: {
     fontSize: 10.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#94a3b8',
   },
   gradebookSwitchRow: {
@@ -599,13 +599,13 @@ const styles = StyleSheet.create({
   },
   switchTitle: {
     fontSize: 12.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     textAlign: 'right',
   },
   switchDesc: {
     fontSize: 10.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#64748b',
     textAlign: 'right',
     marginTop: 2,
@@ -626,7 +626,7 @@ const styles = StyleSheet.create({
   },
   confirmSubmitBtnText: {
     fontSize: 13.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     color: '#ffffff',
   },
@@ -642,7 +642,7 @@ const styles = StyleSheet.create({
   },
   saveAndNextBtnText: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     color: '#4f46e5',
   },

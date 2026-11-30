@@ -216,13 +216,13 @@ export const SupportTicketsScreen = ({ route, navigation }: any) => {
       {/* Header */}
       <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <TouchableOpacity
-          style={styles.backButton}
+          style={[styles.backButton, { backgroundColor: colors.surfaceVariant }]}
           onPress={() => {
             if (activeTicket) setActiveTicket(null);
             else navigation.goBack();
           }}
         >
-          <ChevronRight color={colors.text} size={26} />
+          <ChevronRight color={colors.text} size={22} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>
           {activeTicket ? activeTicket.subject : 'ارتباط با ما (پشتیبانی)'}
@@ -244,7 +244,7 @@ export const SupportTicketsScreen = ({ route, navigation }: any) => {
       {activeTicket ? (
         /* Conversation Thread View */
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={{ flex: 1 }}
         >
           <View style={[styles.threadStatusBanner, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
@@ -318,33 +318,39 @@ export const SupportTicketsScreen = ({ route, navigation }: any) => {
         /* Main Support View with Sub-Tabs */
         <View style={{ flex: 1 }}>
           {/* Sub-Tab Navigation */}
-          <View style={[styles.subTabBar, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-            <TouchableOpacity
-              style={[styles.subTabBtn, subTab === 'tickets' && [styles.subTabBtnActive, { borderBottomColor: colors.primary }]]}
-              onPress={() => setSubTab('tickets')}
-            >
-              <Text style={[styles.subTabText, { color: subTab === 'tickets' ? colors.primary : colors.textLight }]}>
-                تیکت‌های من ({tickets.length})
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.subTabBtn, subTab === 'faq' && [styles.subTabBtnActive, { borderBottomColor: colors.primary }]]}
-              onPress={() => setSubTab('faq')}
-            >
-              <Text style={[styles.subTabText, { color: subTab === 'faq' ? colors.primary : colors.textLight }]}>
-                سوالات متداول (FAQ)
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.subTabBtn, subTab === 'report' && [styles.subTabBtnActive, { borderBottomColor: colors.primary }]]}
-              onPress={() => setSubTab('report')}
-            >
-              <Text style={[styles.subTabText, { color: subTab === 'report' ? colors.primary : colors.textLight }]}>
-                گزارش مشکل و تخلف
-              </Text>
-            </TouchableOpacity>
+          {/* Sub-Tab Navigation (Segmented Pill) */}
+          <View style={styles.subTabOuter}>
+            <View style={[styles.subTabBar, { backgroundColor: colors.surfaceVariant }]}>
+              {[
+                { id: 'tickets', label: `تیکت‌های من (${tickets.length})` },
+                { id: 'faq', label: 'سوالات متداول' },
+                { id: 'report', label: 'گزارش مشکل' },
+              ].map((tab) => {
+                const isActive = subTab === tab.id;
+                return (
+                  <TouchableOpacity
+                    key={tab.id}
+                    style={[
+                      styles.subTabBtn,
+                      isActive && {
+                        backgroundColor: colors.primary,
+                        elevation: 1,
+                        shadowColor: '#0f172a',
+                        shadowOffset: { width: 0, height: 2 },
+                        shadowOpacity: 0.04,
+                        shadowRadius: 8,
+                      },
+                    ]}
+                    onPress={() => setSubTab(tab.id as any)}
+                    activeOpacity={0.8}
+                  >
+                    <Text style={[styles.subTabText, { color: isActive ? colors.textOnPrimary : colors.textLight }]}>
+                      {tab.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
           </View>
 
           {/* TAB 1: TICKETS */}
@@ -536,9 +542,15 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 1,
   },
-  backButton: { padding: 4 },
+  backButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   headerTitle: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -553,7 +565,7 @@ const styles = StyleSheet.create({
   newBtnText: {
     color: '#fff',
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
   },
   centerBox: {
@@ -563,18 +575,18 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   loadingText: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 13,
     marginTop: 12,
   },
   emptyTitle: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 16,
     fontWeight: 'bold',
     marginTop: 16,
   },
   emptySub: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 13,
     textAlign: 'center',
     marginTop: 8,
@@ -596,14 +608,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   ticketSubject: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 15,
     fontWeight: 'bold',
     flex: 1,
     textAlign: 'right',
   },
   ticketPreview: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 13,
     textAlign: 'right',
     lineHeight: 20,
@@ -615,11 +627,11 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   ticketFooterText: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 11,
   },
   ticketFooterLink: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 12,
     fontWeight: 'bold',
   },
@@ -632,7 +644,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   badgeText: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 11,
     fontWeight: 'bold',
   },
@@ -642,14 +654,14 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   threadSubject: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 15,
     fontWeight: 'bold',
     flex: 1,
     textAlign: 'right',
   },
   threadDate: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 11,
     textAlign: 'right',
   },
@@ -687,16 +699,16 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   senderName: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 11,
     fontWeight: 'bold',
   },
   messageTime: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 10,
   },
   messageText: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 13,
     lineHeight: 22,
     textAlign: 'right',
@@ -714,7 +726,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 13,
     maxHeight: 100,
     textAlign: 'right',
@@ -746,7 +758,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#e2e8f0',
   },
   modalTitle: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 15,
     fontWeight: 'bold',
   },
@@ -754,7 +766,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   inputLabel: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 13,
     fontWeight: 'bold',
     marginBottom: 6,
@@ -765,7 +777,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 13,
   },
   textArea: {
@@ -773,7 +785,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 13,
     height: 120,
     textAlignVertical: 'top',
@@ -787,28 +799,31 @@ const styles = StyleSheet.create({
   },
   submitBtnText: {
     color: '#fff',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 14,
     fontWeight: 'bold',
   },
+  subTabOuter: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 4,
+  },
   subTabBar: {
     flexDirection: 'row-reverse',
-    borderBottomWidth: 1,
+    borderRadius: 9999,
+    padding: 4,
+    gap: 4,
   },
   subTabBtn: {
     flex: 1,
-    paddingVertical: 12,
+    paddingVertical: 8,
+    borderRadius: 9999,
     alignItems: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
   },
-  subTabBtnActive: {
-    borderBottomWidth: 2,
-  },
+  subTabBtnActive: {},
   subTabText: {
-    fontFamily: 'IRANSansX',
-    fontSize: 12,
-    fontWeight: 'bold',
+    fontFamily: 'Estedad-FD-Bold',
+    fontSize: 11.5,
   },
   faqList: {
     padding: 16,
@@ -821,7 +836,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   faqIntroTitle: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 15,
     fontWeight: 'bold',
   },
@@ -837,14 +852,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   faqQuestion: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 13,
     fontWeight: 'bold',
     flex: 1,
     textAlign: 'right',
   },
   faqAnswer: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 12,
     lineHeight: 22,
     textAlign: 'right',
@@ -865,28 +880,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   reportAlertTitle: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 14,
     fontWeight: 'bold',
+    textAlign: 'right',
   },
   reportAlertSub: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 12,
     lineHeight: 18,
     marginTop: 4,
+    textAlign: 'right',
   },
   reportSectionHeader: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 13,
     fontWeight: 'bold',
     marginTop: 8,
     textAlign: 'right',
   },
   reportOptionCard: {
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     padding: 14,
     gap: 8,
+    elevation: 1,
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
   },
   reportOptionHeader: {
     flexDirection: 'row-reverse',
@@ -894,17 +916,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   reportOptionTitle: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 13,
     fontWeight: 'bold',
     flex: 1,
     textAlign: 'right',
   },
   reportOptionSub: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 11,
     fontWeight: 'bold',
-    textAlign: 'left',
+    textAlign: 'right',
   },
 });
 

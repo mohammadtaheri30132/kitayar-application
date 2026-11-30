@@ -41,15 +41,15 @@ const ClassReportsScreen = ({ route, navigation }: any) => {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: Math.max(insets.top, 20) }]}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 14) }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <ChevronRight size={24} color={COLORS.textLight} />
+          <ChevronRight size={22} color={COLORS.text} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={styles.headerTitle}>گزارشات کلاس</Text>
           <Text style={styles.headerSubtitle}>{currentClassName}</Text>
         </View>
-        <View style={{ width: 40 }} />
+        <View style={{ width: 38 }} />
       </View>
 
       <View style={styles.content}>
@@ -110,8 +110,8 @@ const ClassReportsScreen = ({ route, navigation }: any) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, backgroundColor: COLORS.surface, elevation: 2 },
-  backButton: { padding: 8 },
+  header: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 14, backgroundColor: COLORS.surface, borderBottomWidth: 1, borderBottomColor: COLORS.border },
+  backButton: { width: 38, height: 38, borderRadius: 9999, backgroundColor: '#f1f5f9', justifyContent: 'center', alignItems: 'center' },
   headerCenter: { alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: 'bold', color: COLORS.text },
   headerSubtitle: { fontSize: 13, color: COLORS.textLight, marginTop: 4 },
@@ -119,19 +119,19 @@ const styles = StyleSheet.create({
   content: { flex: 1 },
   listContent: { padding: 16, paddingBottom: 100 },
   
-  reportCardsContainer: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
+  reportCardsContainer: { flexDirection: 'row-reverse', justifyContent: 'space-between', marginBottom: 20 },
   reportCard: { flex: 1, backgroundColor: COLORS.surface, padding: 16, borderRadius: 16, marginHorizontal: 4, alignItems: 'center', borderWidth: 1, borderColor: COLORS.border },
   reportCardTitle: { fontSize: 13, color: COLORS.textLight, marginBottom: 8 },
   reportCardValue: { fontSize: 24, fontWeight: 'bold', color: COLORS.primary },
-  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: COLORS.text, marginBottom: 12, textAlign: 'left' },
-  statCard: { backgroundColor: COLORS.surface, padding: 16, borderRadius: 12, marginBottom: 10, borderWidth: 1, borderColor: COLORS.border },
-  statTitle: { fontSize: 15, fontWeight: 'bold', color: COLORS.text, marginBottom: 8, textAlign: 'left' },
-  statRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: COLORS.text, marginBottom: 12, textAlign: 'right' },
+  statCard: { backgroundColor: COLORS.surface, padding: 16, borderRadius: 20, marginBottom: 10, borderWidth: 1, borderColor: COLORS.border, elevation: 1, shadowColor: '#0f172a', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8 },
+  statTitle: { fontSize: 15, fontWeight: 'bold', color: COLORS.text, marginBottom: 8, textAlign: 'right' },
+  statRow: { flexDirection: 'row-reverse', justifyContent: 'space-between' },
   statLabel: { fontSize: 13, color: COLORS.textLight },
-  topStudentCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.surface, padding: 12, borderRadius: 12, marginBottom: 8, borderWidth: 1, borderColor: COLORS.border },
+  topStudentCard: { flexDirection: 'row-reverse', alignItems: 'center', backgroundColor: COLORS.surface, padding: 12, borderRadius: 16, marginBottom: 8, borderWidth: 1, borderColor: COLORS.border, elevation: 1, shadowColor: '#0f172a', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8 },
   topStudentRank: { width: 30, height: 30, borderRadius: 15, backgroundColor: COLORS.primary, justifyContent: 'center', alignItems: 'center', marginLeft: 12 },
   topStudentRankText: { color: COLORS.surface, fontWeight: 'bold', fontSize: 14 },
-  topStudentName: { flex: 1, fontSize: 14, color: COLORS.text, fontWeight: 'bold', textAlign: 'left', paddingRight: 10 },
+  topStudentName: { flex: 1, fontSize: 14, color: COLORS.text, fontWeight: 'bold', textAlign: 'right' },
   topStudentScore: { fontSize: 14, fontWeight: 'bold', color: COLORS.primary },
   
   emptyText: { color: COLORS.textLight, fontSize: 15, textAlign: 'center', marginTop: 20 },

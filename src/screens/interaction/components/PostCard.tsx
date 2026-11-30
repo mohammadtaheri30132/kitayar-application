@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   },
   pinnedText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#b45309',
     fontWeight: 'bold',
   },
@@ -292,17 +292,17 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
   authorName: {
     fontSize: 14,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     textAlign: I18nManager.isRTL ? 'right' : 'left',
   },
   authorRole: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     marginTop: 2,
     textAlign: I18nManager.isRTL ? 'right' : 'left',
   },
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   },
   body: {
     fontSize: 14,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     lineHeight: 22,
     paddingHorizontal: 16,
     marginBottom: 12,
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
   videoStateText: {
     color: '#ffffff',
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
   footer: {
     flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse',
@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
   },
   actionText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   }
 });
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, FlatList, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { showWarning, showError, showSuccess } from '../../components/feedback';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronRight, UploadCloud, Mic, X } from 'lucide-react-native';
@@ -58,29 +58,34 @@ const CreateTeacherQuestionScreen = ({ navigation }: any) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-            <ChevronRight color={COLORS.text} size={24} />
+            <ChevronRight color={COLORS.text} size={22} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>ایجاد سوال جدید</Text>
-          <View style={{ width: 24 }} />
+          <View style={{ width: 38 }} />
         </View>
 
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
           {/* انتخاب نوع سوال */}
           <Text style={styles.label}>نوع سوال</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.typeSelectorRow}>
-            {QUESTION_TYPES.map((t) => (
+          <FlatList
+            horizontal
+            inverted
+            data={QUESTION_TYPES}
+            keyExtractor={(t) => t}
+            showsHorizontalScrollIndicator={false}
+            style={styles.typeSelectorRow}
+            renderItem={({ item: t }) => (
               <TouchableOpacity
-                key={t}
                 style={[styles.typeBtn, type === t && styles.typeBtnActive]}
                 onPress={() => setType(t)}
               >
                 <Text style={[styles.typeText, type === t && styles.typeTextActive]}>{t}</Text>
               </TouchableOpacity>
-            ))}
-          </ScrollView>
+            )}
+          />
 
           {/* متن سوال */}
           <Text style={styles.label}>متن سوال</Text>
@@ -165,31 +170,31 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderColor: COLORS.border,
   },
-  backBtn: { padding: 4 },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', fontFamily: 'IRANSansX', color: COLORS.text },
+  backBtn: { width: 38, height: 38, borderRadius: 9999, backgroundColor: '#f1f5f9', justifyContent: 'center', alignItems: 'center' },
+  headerTitle: { fontSize: 18, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold', color: COLORS.text, textAlign: 'center' },
   scrollContent: { padding: 16, paddingBottom: 80 },
-  label: { fontSize: 14, fontWeight: 'bold', fontFamily: 'IRANSansX', color: COLORS.text, marginBottom: 8, textAlign: 'left', marginTop: 16 },
+  label: { fontSize: 14, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold', color: COLORS.text, marginBottom: 8, textAlign: 'right', marginTop: 16 },
   
-  typeSelectorRow: { flexDirection: 'row-reverse', marginBottom: 8 },
+  typeSelectorRow: { marginBottom: 8 },
   typeBtn: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20, backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.border, marginLeft: 8 },
   typeBtnActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
-  typeText: { fontFamily: 'IRANSansX', fontSize: 14, color: COLORS.text },
+  typeText: { fontFamily: 'Estedad-FD-Regular', fontSize: 14, color: COLORS.text },
   typeTextActive: { color: COLORS.surface, fontWeight: 'bold' },
 
-  textArea: { backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, padding: 16, fontSize: 15, fontFamily: 'IRANSansX', textAlign: 'left', minHeight: 120, textAlignVertical: 'top' },
-  input: { backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, padding: 16, fontSize: 15, fontFamily: 'IRANSansX', textAlign: 'left' },
+  textArea: { backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, padding: 16, fontSize: 15, fontFamily: 'Estedad-FD-Regular', textAlign: 'right', minHeight: 120, textAlignVertical: 'top' },
+  input: { backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, padding: 16, fontSize: 15, fontFamily: 'Estedad-FD-Regular', textAlign: 'right' },
   
   mediaContainer: { flexDirection: 'row-reverse', gap: 12 },
   mediaBtn: { flex: 1, backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.border, borderStyle: 'dashed', borderRadius: 12, padding: 20, alignItems: 'center', justifyContent: 'center' },
-  mediaBtnText: { marginTop: 8, fontFamily: 'IRANSansX', fontSize: 13, color: COLORS.textLight },
+  mediaBtnText: { marginTop: 8, fontFamily: 'Estedad-FD-Regular', fontSize: 13, color: COLORS.textLight },
 
   optionsContainer: { marginTop: 8 },
-  optionInput: { backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, padding: 14, fontSize: 15, fontFamily: 'IRANSansX', textAlign: 'left', marginBottom: 12 },
+  optionInput: { backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, padding: 14, fontSize: 15, fontFamily: 'Estedad-FD-Regular', textAlign: 'right', marginBottom: 12 },
 
   footer: { padding: 16, backgroundColor: COLORS.surface, borderTopWidth: 1, borderColor: COLORS.border },
   submitBtn: { backgroundColor: COLORS.primary, paddingVertical: 16, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   submitBtnDisabled: { opacity: 0.7 },
-  submitBtnText: { color: COLORS.surface, fontFamily: 'IRANSansX', fontSize: 16, fontWeight: 'bold' },
+  submitBtnText: { color: COLORS.surface, fontFamily: 'Estedad-FD-Bold', fontSize: 16, fontWeight: 'bold' },
 });
 
 export default CreateTeacherQuestionScreen;

@@ -77,20 +77,20 @@ const AddStudentToClassScreen = ({ route, navigation }: any) => {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: Math.max(insets.top, 20) }]}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 14) }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <ChevronRight size={24} color={COLORS.textLight} />
+          <ChevronRight size={22} color={COLORS.text} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={styles.headerTitle}>افزودن دانش‌آموز جدید</Text>
           <Text style={styles.headerSubtitle}>{currentClassName}</Text>
         </View>
-        <View style={{ width: 40 }} />
+        <View style={{ width: 38 }} />
       </View>
 
       <KeyboardAvoidingView 
         style={{ flex: 1 }} 
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView 
           contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom + 100, 120) }]}
@@ -230,16 +230,16 @@ const AddStudentToClassScreen = ({ route, navigation }: any) => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
   header: { 
-    flexDirection: 'row', 
+    flexDirection: 'row-reverse', 
     justifyContent: 'space-between', 
     alignItems: 'center', 
-    padding: 16, 
+    paddingHorizontal: 16,
+    paddingBottom: 14,
     backgroundColor: COLORS.surface, 
-    elevation: 2,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border
   },
-  backButton: { padding: 8 },
+  backButton: { width: 38, height: 38, borderRadius: 9999, backgroundColor: '#f1f5f9', justifyContent: 'center', alignItems: 'center' },
   headerCenter: { alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: 'bold', color: COLORS.text },
   headerSubtitle: { fontSize: 13, color: COLORS.textLight, marginTop: 4 },
@@ -248,12 +248,16 @@ const styles = StyleSheet.create({
 
   card: {
     backgroundColor: COLORS.surface,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
     borderColor: COLORS.border,
-    elevation: 1
+    elevation: 1,
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
   },
   cardHeader: {
     flexDirection: 'row-reverse',
@@ -272,9 +276,9 @@ const styles = StyleSheet.create({
 
   inputGroup: { marginBottom: 16 },
   labelRow: { flexDirection: 'row-reverse', alignItems: 'center', marginBottom: 8 },
-  inputLabel: { fontSize: 13, color: COLORS.text, marginBottom: 8, textAlign: 'left', fontWeight: '500' },
+  inputLabel: { fontSize: 13, color: COLORS.text, marginBottom: 8, textAlign: 'right', fontWeight: '500' },
   required: { color: COLORS.error },
-  helperText: { fontSize: 11, color: COLORS.textLight, marginTop: 4, textAlign: 'left' },
+  helperText: { fontSize: 11, color: COLORS.textLight, marginTop: 4, textAlign: 'right' },
   input: { 
     backgroundColor: '#f8fafc', 
     borderWidth: 1, 
@@ -282,7 +286,7 @@ const styles = StyleSheet.create({
     borderRadius: 12, 
     padding: 12, 
     fontSize: 14, 
-    textAlign: 'left', 
+    textAlign: 'right', 
     color: COLORS.text 
   },
   textArea: {

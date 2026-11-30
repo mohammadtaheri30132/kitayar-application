@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   itemTitle: {
     flex: 1,
     fontSize: 15,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '600',
     textAlign: 'right',
     marginRight: 12,

@@ -57,6 +57,7 @@ import {
   User,
 } from 'lucide-react-native';
 import ImagePicker from 'react-native-image-crop-picker';
+import { requestGalleryPermission } from '../../utils/permissionHelpers';
 import { communityService } from '../../services/community/communityService';
 import { FONT_FAMILY } from '../../theme/typography';
 import { toPersianNumbers } from '../../utils/date/jalaliHelper';
@@ -460,6 +461,12 @@ export const ProfileScreen = ({ navigation, route }: any) => {
 
   const handlePickCoverImage = async () => {
     try {
+      const hasPerm = await requestGalleryPermission();
+      if (!hasPerm) {
+        showWarning('برای انتخاب تصویر کاور، لطفاً دسترسی گالری را تایید کنید.');
+        return;
+      }
+
       const image = await ImagePicker.openPicker({
         mediaType: 'photo',
         cropping: true,
@@ -491,6 +498,12 @@ export const ProfileScreen = ({ navigation, route }: any) => {
 
   const handlePickAvatar = async () => {
     try {
+      const hasPerm = await requestGalleryPermission();
+      if (!hasPerm) {
+        showWarning('برای انتخاب عکس پروفایل، لطفاً دسترسی گالری را تایید کنید.');
+        return;
+      }
+
       const image = await ImagePicker.openPicker({
         mediaType: 'photo',
         cropping: true,
@@ -2116,6 +2129,23 @@ export const ProfileScreen = ({ navigation, route }: any) => {
               <View style={{ flex: 1, alignItems: 'flex-end' }}>
                 <Text style={[styles.menuItemText, { color: colors.text }]}>ویرایش اطلاعات پروفایل</Text>
                 <Text style={[styles.menuItemSubText, { color: colors.textLight }]}>نام، عنوان، بیوگرافی و مدرسه</Text>
+              </View>
+              <ChevronRight size={18} color={colors.textLight} style={{ transform: [{ rotate: '180deg' }] }} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.menuItemRow}
+              onPress={() => {
+                setMenuModalVisible(false);
+                navigation.navigate('OnlineClassSettingsScreen');
+              }}
+            >
+              <View style={[styles.menuItemIcon, { backgroundColor: '#fef3c7' }]}>
+                <Calendar size={20} color="#d97706" />
+              </View>
+              <View style={{ flex: 1, alignItems: 'flex-end' }}>
+                <Text style={[styles.menuItemText, { color: colors.text }]}>تنظیم برنامه درسی و کلاس آنلاین</Text>
+                <Text style={[styles.menuItemSubText, { color: colors.textLight }]}>تعیین روزها، ساعات تدریس، مقطع و تعرفه</Text>
               </View>
               <ChevronRight size={18} color={colors.textLight} style={{ transform: [{ rotate: '180deg' }] }} />
             </TouchableOpacity>

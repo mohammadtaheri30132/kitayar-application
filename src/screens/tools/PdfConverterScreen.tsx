@@ -6,6 +6,7 @@ import PdfConverterModule from '../../native/PdfConverter';
 import { saveToolHistory, getToolHistory } from '../../services/ToolHistoryManager';
 import { COLORS } from '../../theme/colors';
 import FilePickerModule from '../../native/FilePicker';
+import { ToolHeader } from '../../components/common/ToolHeader';
 const PdfConverterScreen = () => {
   const [history, setHistory] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -74,7 +75,9 @@ const convertPdfToImage = async () => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <View style={styles.buttonsContainer}>
+      <ToolHeader title="تبدیل PDF" />
+      <View style={styles.content}>
+        <View style={styles.buttonsContainer}>
         <TouchableOpacity style={styles.button} onPress={convertImageToPdf} disabled={isLoading}>
           <Text style={styles.buttonText}>تبدیل عکس به PDF</Text>
         </TouchableOpacity>
@@ -98,18 +101,20 @@ const convertPdfToImage = async () => {
         renderItem={renderHistory}
         contentContainerStyle={{ paddingBottom: 20 }}
       />
+      </View>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background, paddingHorizontal: 16, paddingTop: 10 },
+  container: { flex: 1, backgroundColor: COLORS.background },
+  content: { flex: 1, paddingHorizontal: 16, paddingTop: 10 },
   buttonsContainer: { flexDirection: 'row', gap: 10, marginBottom: 20 },
   button: { flex: 1, backgroundColor: COLORS.primary, padding: 14, borderRadius: 10, alignItems: 'center' },
   buttonText: { color: '#fff', fontWeight: 'bold' },
   loadingContainer: { alignItems: 'center', marginBottom: 15 },
   loadingText: { marginTop: 5, color: '#333' },
-  sectionTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 12, textAlign: 'left', color: '#2c3e50' },
+  sectionTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 12, textAlign: 'right', color: '#2c3e50' },
   historyCard: { backgroundColor: '#fff', padding: 14, borderRadius: 10, marginBottom: 10, borderRightWidth: 4, borderRightColor: COLORS.primary, elevation: 1 },
   historyTitle: { fontWeight: 'bold', textAlign: 'left', fontSize: 15, color: '#333' },
   historyDate: { fontSize: 12, color: '#7f8c8d', textAlign: 'left', marginVertical: 6 },

@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { padding: 4 },
-  headerTitle: { fontSize: 17, fontWeight: 'bold', fontFamily: 'IRANSansX' },
+  headerTitle: { fontSize: 17, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold' },
   addBtn: {
     width: 36,
     height: 36,
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 13,
     textAlign: 'right',
   },
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
   },
   subjectText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
   },
   remainingBadge: {
@@ -359,13 +359,13 @@ const styles = StyleSheet.create({
   },
   remainingText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
   },
   title: {
     fontSize: 15,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     textAlign: 'right',
     marginBottom: 6,
   },
@@ -376,7 +376,7 @@ const styles = StyleSheet.create({
   },
   targetText: {
     fontSize: 11.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
   dotDivider: {
     marginHorizontal: 6,
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
   },
   itemTitle: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     flex: 1,
     textAlign: 'right',
   },
@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
   },
   extraBadgeText: {
     fontSize: 10.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     color: '#64748b',
     fontWeight: '600',
   },
@@ -429,7 +429,7 @@ const styles = StyleSheet.create({
   },
   statText: {
     fontSize: 10.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     fontWeight: '600',
   },
   actionsRow: {
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 14,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     marginBottom: 16,
   },
   createFirstBtn: {
@@ -462,7 +462,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 13,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
 });
 

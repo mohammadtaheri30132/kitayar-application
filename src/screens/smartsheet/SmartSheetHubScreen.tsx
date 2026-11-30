@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  FlatList,
   ActivityIndicator,
   RefreshControl,
 } from 'react-native';
@@ -187,12 +188,17 @@ export const SmartSheetHubScreen = ({ route, navigation }: any) => {
         {classrooms.length > 0 && (
           <View style={styles.classFilterWrapper}>
             <Text style={[styles.filterLabel, { color: colors.textLight }]}>فیلتر بر اساس کلاس:</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.classChipsRow}>
-              {classrooms.map((cls) => {
+            <FlatList
+              horizontal
+              inverted
+              data={classrooms}
+              keyExtractor={(cls) => cls._id}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.classChipsRow}
+              renderItem={({ item: cls }) => {
                 const isSelected = selectedClassId === cls._id;
                 return (
                   <TouchableOpacity
-                    key={cls._id}
                     style={[
                       styles.classChip,
                       {
@@ -213,8 +219,8 @@ export const SmartSheetHubScreen = ({ route, navigation }: any) => {
                     </Text>
                   </TouchableOpacity>
                 );
-              })}
-            </ScrollView>
+              }}
+            />
           </View>
         )}
 
@@ -345,8 +351,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { padding: 4 },
-  headerTitle: { fontSize: 16.5, fontWeight: 'bold', fontFamily: 'IRANSansX' },
-  headerSubtitle: { fontSize: 11, fontFamily: 'IRANSansX', marginTop: 2 },
+  headerTitle: { fontSize: 16.5, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold' },
+  headerSubtitle: { fontSize: 11, fontFamily: 'Estedad-FD-Bold', marginTop: 2 },
   content: { padding: 16, paddingBottom: 60 },
   quickActionsContainer: { marginBottom: 16 },
   primaryActionCard: {
@@ -371,14 +377,14 @@ const styles = StyleSheet.create({
   primaryActionTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#ffffff',
     textAlign: 'right',
     marginBottom: 4,
   },
   primaryActionDesc: {
     fontSize: 11.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: 'rgba(255, 255, 255, 0.85)',
     lineHeight: 18,
     textAlign: 'right',
@@ -404,13 +410,13 @@ const styles = StyleSheet.create({
   secondaryActionTitle: {
     fontSize: 12.5,
     fontWeight: '700',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     textAlign: 'right',
     marginBottom: 3,
   },
   secondaryActionDesc: {
     fontSize: 10,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     lineHeight: 14,
     textAlign: 'right',
   },
@@ -419,7 +425,7 @@ const styles = StyleSheet.create({
   },
   filterLabel: {
     fontSize: 11.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     textAlign: 'right',
     marginBottom: 6,
   },
@@ -435,7 +441,7 @@ const styles = StyleSheet.create({
   },
   classChipText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
   sectionHeaderRow: {
     flexDirection: 'row-reverse',
@@ -445,7 +451,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
   emptyBox: {
     padding: 24,
@@ -457,12 +463,12 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     marginBottom: 4,
   },
   emptySubtitle: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     textAlign: 'center',
     lineHeight: 18,
   },
@@ -481,13 +487,13 @@ const styles = StyleSheet.create({
   examCardTitle: {
     fontSize: 14.5,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     textAlign: 'right',
     marginBottom: 3,
   },
   examCardMeta: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     textAlign: 'right',
   },
   badgePill: {
@@ -497,7 +503,7 @@ const styles = StyleSheet.create({
   },
   badgePillText: {
     fontSize: 10.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
   },
   examStatsRow: {
@@ -515,7 +521,7 @@ const styles = StyleSheet.create({
   },
   statItemText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#334155',
   },
   examCardActionsRow: {
@@ -532,7 +538,7 @@ const styles = StyleSheet.create({
   },
   examActionBtnText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
   },
 });

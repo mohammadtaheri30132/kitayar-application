@@ -8,7 +8,8 @@ import {
   ActivityIndicator, 
   KeyboardAvoidingView,
   Platform,
-  ScrollView
+  ScrollView,
+  FlatList
 } from 'react-native';
 import { showWarning, showSuccess, showError } from '../../components/feedback';
 import { api } from '../../api/axiosConfig';
@@ -65,20 +66,20 @@ const CreateSchoolScreen = ({ navigation }: any) => {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: Math.max(insets.top, 20) }]}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 14) }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <ChevronRight size={24} color={COLORS.textLight} />
+          <ChevronRight size={22} color={COLORS.text} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={styles.headerTitle}>ایجاد مدرسه جدید</Text>
           <Text style={styles.headerSubtitle}>مشخصات و نشانگر سازمانی</Text>
         </View>
-        <View style={{ width: 40 }} />
+        <View style={{ width: 38 }} />
       </View>
 
       <KeyboardAvoidingView 
         style={{ flex: 1 }} 
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView 
           contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom + 100, 120) }]}
@@ -107,14 +108,15 @@ const CreateSchoolScreen = ({ navigation }: any) => {
                 <Palette size={16} color={COLORS.textLight} />
                 <Text style={[styles.inputLabel, { marginBottom: 0, marginRight: 6 }]}>رنگ سازمانی مدرسه</Text>
               </View>
-              <ScrollView 
-                horizontal 
-                showsHorizontalScrollIndicator={false} 
+              <FlatList
+                horizontal
+                inverted
+                data={SCHOOL_COLORS}
+                keyExtractor={(color) => color}
+                showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.colorPalette}
-              >
-                {SCHOOL_COLORS.map(color => (
+                renderItem={({ item: color }) => (
                   <TouchableOpacity 
-                    key={color} 
                     style={[
                       styles.colorCircle,
                       { backgroundColor: color },
@@ -123,8 +125,8 @@ const CreateSchoolScreen = ({ navigation }: any) => {
                     onPress={() => setSelectedColor(color)}
                     activeOpacity={0.8}
                   />
-                ))}
-              </ScrollView>
+                )}
+              />
             </View>
           </View>
 
@@ -205,16 +207,16 @@ const CreateSchoolScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
   header: { 
-    flexDirection: 'row', 
+    flexDirection: 'row-reverse', 
     justifyContent: 'space-between', 
     alignItems: 'center', 
-    padding: 16, 
+    paddingHorizontal: 16,
+    paddingBottom: 14,
     backgroundColor: COLORS.surface, 
-    elevation: 2,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border
   },
-  backButton: { padding: 8 },
+  backButton: { width: 38, height: 38, borderRadius: 9999, backgroundColor: '#f1f5f9', justifyContent: 'center', alignItems: 'center' },
   headerCenter: { alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: 'bold', color: COLORS.text },
   headerSubtitle: { fontSize: 13, color: COLORS.textLight, marginTop: 4 },
@@ -223,12 +225,16 @@ const styles = StyleSheet.create({
 
   card: {
     backgroundColor: COLORS.surface,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
     borderColor: COLORS.border,
-    elevation: 1
+    elevation: 1,
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
   },
   cardHeader: {
     flexDirection: 'row-reverse',
@@ -247,7 +253,7 @@ const styles = StyleSheet.create({
 
   inputGroup: { marginBottom: 16 },
   labelRow: { flexDirection: 'row-reverse', alignItems: 'center', marginBottom: 8 },
-  inputLabel: { fontSize: 13, color: COLORS.text, marginBottom: 8, textAlign: 'left', fontWeight: '500' },
+  inputLabel: { fontSize: 13, color: COLORS.text, marginBottom: 8, textAlign: 'right', fontWeight: '500' },
   required: { color: COLORS.error },
   input: { 
     backgroundColor: '#f8fafc', 
@@ -256,12 +262,11 @@ const styles = StyleSheet.create({
     borderRadius: 12, 
     padding: 12, 
     fontSize: 14, 
-    textAlign: 'left', 
+    textAlign: 'right', 
     color: COLORS.text 
   },
 
   colorPalette: {
-    flexDirection: 'row-reverse',
     paddingVertical: 6,
     alignItems: 'center'
   },

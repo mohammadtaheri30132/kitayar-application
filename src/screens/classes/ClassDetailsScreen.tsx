@@ -5,6 +5,7 @@ import {
   TouchableOpacity, 
   StyleSheet, 
   ScrollView,
+  FlatList,
   Share,
   Clipboard,
   Platform
@@ -217,19 +218,19 @@ const ClassDetailsScreen = ({ route, navigation }: any) => {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border, paddingTop: Math.max(insets.top, 20) }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <ChevronRight size={24} color={colors.textLight} />
+      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border, paddingTop: Math.max(insets.top, 14) }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.iconCircleBtn, { backgroundColor: colors.surfaceVariant }]}>
+          <ChevronRight size={22} color={colors.text} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={[styles.headerTitle, { color: colors.text }]}>{currentClassName}</Text>
           <Text style={[styles.headerSubtitle, { color: colors.textLight }]}>داشبورد کلاس</Text>
         </View>
         <TouchableOpacity 
-          style={styles.settingsButton} 
+          style={[styles.iconCircleBtn, { backgroundColor: colors.surfaceVariant }]} 
           onPress={() => navigation.navigate('ClassSettingsScreen', { classroom, classId: currentClassId, className: currentClassName })}
         >
-          <Settings size={24} color={colors.textLight} />
+          <Settings size={19} color={colors.text} />
         </TouchableOpacity>
       </View>
 
@@ -469,15 +470,20 @@ const ClassDetailsScreen = ({ route, navigation }: any) => {
           {homeworks.length === 0 ? (
             <Text style={[styles.emptyHomeworkText, { color: colors.textLight }]}>تکلیفی برای این کلاس ثبت نشده است.</Text>
           ) : (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.homeworkList}>
-              {homeworks.map((hw) => {
+            <FlatList
+              horizontal
+              inverted
+              data={homeworks}
+              keyExtractor={(hw) => hw._id}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.homeworkList}
+              renderItem={({ item: hw }) => {
                 const remaining = getHomeworkRemainingDays(hw.dueDate);
                 const visibleItems = (hw.items || []).slice(0, 3);
                 const extraItems = Math.max(0, (hw.items || []).length - 3);
 
                 return (
                   <TouchableOpacity
-                    key={hw._id}
                     style={[
                       styles.homeworkCard,
                       {
@@ -530,8 +536,8 @@ const ClassDetailsScreen = ({ route, navigation }: any) => {
                     </View>
                   </TouchableOpacity>
                 );
-              })}
-            </ScrollView>
+              }}
+            />
           )}
         </View>
 
@@ -550,10 +556,15 @@ const ClassDetailsScreen = ({ route, navigation }: any) => {
           {notes.length === 0 ? (
             <Text style={[styles.emptyNotesText, { color: colors.textLight }]}>یادداشتی ثبت نشده است.</Text>
           ) : (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.notesList}>
-              {notes.map((note) => (
-                <TouchableOpacity 
-                  key={note._id} 
+            <FlatList
+              horizontal
+              inverted
+              data={notes}
+              keyExtractor={(note) => note._id}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.notesList}
+              renderItem={({ item: note }) => (
+                <TouchableOpacity
                   style={[styles.noteCard, { backgroundColor: note.color || '#fef08a' }]}
                   onPress={() => navigation.navigate('AddNoteScreen', { note })}
                   activeOpacity={0.8}
@@ -563,12 +574,12 @@ const ClassDetailsScreen = ({ route, navigation }: any) => {
                   <Text style={styles.noteContent} numberOfLines={3}>{note.content}</Text>
                   {note.tasks && note.tasks.length > 0 && (
                     <View style={{ marginTop: 8 }}>
-                      <Text style={{ fontSize: 11, color: 'rgba(0,0,0,0.5)', fontFamily: 'IRANSansX' }}>{note.tasks.length} تسک</Text>
+                      <Text style={{ fontSize: 11, color: 'rgba(0,0,0,0.5)', fontFamily: 'Estedad-FD-Regular' }}>{note.tasks.length} کار</Text>
                     </View>
                   )}
                 </TouchableOpacity>
-              ))}
-            </ScrollView>
+              )}
+            />
           )}
         </View>
 
@@ -588,12 +599,29 @@ const ClassDetailsScreen = ({ route, navigation }: any) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, backgroundColor: COLORS.surface, elevation: 2 },
-  backButton: { padding: 8 },
-  headerCenter: { alignItems: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', color: COLORS.text },
-  headerSubtitle: { fontSize: 13, color: COLORS.textLight, marginTop: 4 },
-  settingsButton: { padding: 8 },
+  header: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    elevation: 1,
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+  },
+  iconCircleBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerCenter: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: 17, fontFamily: 'Estedad-FD-Bold', textAlign: 'center' },
+  headerSubtitle: { fontSize: 12, fontFamily: 'Estedad-FD-Regular', marginTop: 2, textAlign: 'center' },
   
   content: { flexGrow: 1, padding: 20 },
   gridContainer: {
@@ -624,13 +652,13 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   scheduleTitle: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     fontSize: 16,
     color: COLORS.text,
   },
   editScheduleBtn: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 12,
     color: COLORS.primary,
     fontWeight: 'bold',
@@ -646,7 +674,7 @@ const styles = StyleSheet.create({
   },
   scheduleDayName: {
     width: 70,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     fontSize: 14,
     color: COLORS.primary,
@@ -678,7 +706,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   scheduleItemSubject: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     fontSize: 15,
     color: '#0f172a',
@@ -690,7 +718,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   schedulePeriodText: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 11,
     fontWeight: 'bold',
     color: '#1d4ed8',
@@ -705,7 +733,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   scheduleTimeText: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 12,
     color: '#64748b',
   },
@@ -716,12 +744,12 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   scheduleDurationText: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 11,
     color: '#475569',
   },
   emptyScheduleText: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 13,
     color: '#94a3b8',
     textAlign: 'center',
@@ -730,15 +758,15 @@ const styles = StyleSheet.create({
 
   notesSection: { marginBottom: 24 },
   notesHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  notesTitle: { fontSize: 16, fontFamily: 'IRANSansX', fontWeight: 'bold', color: COLORS.text },
+  notesTitle: { fontSize: 16, fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold', color: COLORS.text },
   addNoteBtn: { flexDirection: 'row-reverse', alignItems: 'center', backgroundColor: '#eff6ff', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
-  addNoteText: { fontSize: 13, fontFamily: 'IRANSansX', color: COLORS.primary, marginRight: 4, fontWeight: 'bold' },
-  emptyNotesText: { textAlign: 'center', color: COLORS.textLight, fontFamily: 'IRANSansX', marginTop: 12, fontSize: 13 },
+  addNoteText: { fontSize: 13, fontFamily: 'Estedad-FD-Bold', color: COLORS.primary, marginRight: 4, fontWeight: 'bold' },
+  emptyNotesText: { textAlign: 'center', color: COLORS.textLight, fontFamily: 'Estedad-FD-Regular', marginTop: 12, fontSize: 13 },
   notesList: { gap: 12 },
   noteCard: { width: 220, padding: 16, borderRadius: 16, elevation: 1, marginLeft: 12 },
-  noteDate: { fontSize: 11, fontFamily: 'IRANSansX', color: '#475569', fontWeight: 'bold', marginBottom: 6 },
-  noteCardTitle: { fontSize: 14, fontFamily: 'IRANSansX', color: '#0f172a', fontWeight: 'bold', marginBottom: 4 },
-  noteContent: { fontSize: 13, fontFamily: 'IRANSansX', color: '#1e293b', lineHeight: 22 },
+  noteDate: { fontSize: 11, fontFamily: 'Estedad-FD-Bold', color: '#475569', fontWeight: 'bold', marginBottom: 6 },
+  noteCardTitle: { fontSize: 14, fontFamily: 'Estedad-FD-Bold', color: '#0f172a', fontWeight: 'bold', marginBottom: 4 },
+  noteContent: { fontSize: 13, fontFamily: 'Estedad-FD-Regular', color: '#1e293b', lineHeight: 22 },
   gridItem: {
     width: '31%', // 3 columns
     backgroundColor: COLORS.surface,
@@ -803,7 +831,7 @@ const styles = StyleSheet.create({
   },
   inviteCardHeaderTitle: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#64748b',
     fontWeight: 'bold',
   },
@@ -817,7 +845,7 @@ const styles = StyleSheet.create({
   },
   classCodeText: {
     fontSize: 16,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     color: '#1d4ed8',
     letterSpacing: 1,
@@ -835,7 +863,7 @@ const styles = StyleSheet.create({
   },
   copyCodeMiniText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: COLORS.primary,
     fontWeight: 'bold',
   },
@@ -844,7 +872,7 @@ const styles = StyleSheet.create({
   },
   inviteBodyTitle: {
     fontSize: 14,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     color: '#0f172a',
     marginBottom: 4,
@@ -852,7 +880,7 @@ const styles = StyleSheet.create({
   },
   inviteBodySubtitle: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#64748b',
     lineHeight: 18,
     textAlign: 'right',
@@ -898,7 +926,7 @@ const styles = StyleSheet.create({
   },
   shareActionText: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     color: '#ffffff',
   },
@@ -916,7 +944,7 @@ const styles = StyleSheet.create({
   },
   copyLinkActionText: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     color: COLORS.primary,
   },
@@ -974,7 +1002,7 @@ const styles = StyleSheet.create({
   },
   igAvatarText: {
     fontSize: 14,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#2563eb',
   },
@@ -1000,7 +1028,7 @@ const styles = StyleSheet.create({
   },
   igTitle: {
     fontSize: 14,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#0f172a',
     textAlign: 'left',
@@ -1014,13 +1042,13 @@ const styles = StyleSheet.create({
   },
   igBadgeText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#ffffff',
   },
   igSubtitle: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#64748b',
     textAlign: 'left',
   },
@@ -1035,7 +1063,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   homeworkTitle: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     fontSize: 16,
     color: COLORS.text,
@@ -1056,7 +1084,7 @@ const styles = StyleSheet.create({
   addHomeworkText: {
     fontSize: 12,
     color: COLORS.primary,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     marginRight: 4,
   },
@@ -1069,11 +1097,11 @@ const styles = StyleSheet.create({
   viewAllHomeworkText: {
     fontSize: 12,
     color: COLORS.primary,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     fontWeight: '600',
   },
   emptyHomeworkText: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     color: COLORS.textLight,
     fontSize: 13,
     textAlign: 'center',
@@ -1102,7 +1130,7 @@ const styles = StyleSheet.create({
   },
   hwSubjectText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: COLORS.primary,
     fontWeight: '700',
   },
@@ -1115,12 +1143,12 @@ const styles = StyleSheet.create({
   },
   hwRemainingText: {
     fontSize: 9.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
   },
   hwTitleText: {
     fontSize: 13.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     color: COLORS.text,
     textAlign: 'right',
@@ -1146,7 +1174,7 @@ const styles = StyleSheet.create({
   },
   hwItemText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: COLORS.text,
     flex: 1,
     textAlign: 'right',
@@ -1164,13 +1192,13 @@ const styles = StyleSheet.create({
   },
   hwExtraBadgeText: {
     fontSize: 10,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#475569',
     fontWeight: '700',
   },
   hwDueDateText: {
     fontSize: 10,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: COLORS.textLight,
   },
 });

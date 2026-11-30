@@ -87,18 +87,20 @@ export default function MiniCalendar({ events, selectedDate, onSelectDate }: Min
             {PERSIAN_MONTHS[currentJm - 1]} {toPersianNumbers(currentJy)}
           </Text>
         </View>
-        <View style={styles.toggleRow}>
+        <View style={[styles.toggleRow, { backgroundColor: colors.surfaceVariant }]}>
           <TouchableOpacity 
             style={[styles.toggleBtn, viewMode === 'week' && { backgroundColor: colors.primary }]}
             onPress={() => setViewMode('week')}
+            activeOpacity={0.8}
           >
-            <Text style={[styles.toggleText, { color: viewMode === 'week' ? '#fff' : colors.textLight }]}>هفته</Text>
+            <Text style={[styles.toggleText, { color: viewMode === 'week' ? colors.textOnPrimary : colors.textLight }]}>هفته</Text>
           </TouchableOpacity>
           <TouchableOpacity 
             style={[styles.toggleBtn, viewMode === 'month' && { backgroundColor: colors.primary }]}
             onPress={() => setViewMode('month')}
+            activeOpacity={0.8}
           >
-            <Text style={[styles.toggleText, { color: viewMode === 'month' ? '#fff' : colors.textLight }]}>ماه</Text>
+            <Text style={[styles.toggleText, { color: viewMode === 'month' ? colors.textOnPrimary : colors.textLight }]}>ماه</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.calendarNav}>
@@ -184,17 +186,17 @@ const styles = StyleSheet.create({
   },
   toggleRow: {
     flexDirection: 'row-reverse',
-    backgroundColor: 'rgba(0,0,0,0.05)',
-    borderRadius: 8,
-    padding: 2,
+    borderRadius: 9999,
+    padding: 4,
+    gap: 4,
   },
   toggleBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+    borderRadius: 9999,
   },
   toggleText: {
-    fontFamily: 'Estedad-FD-Medium',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 12,
   },
   calendarNav: {

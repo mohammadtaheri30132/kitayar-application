@@ -43,7 +43,7 @@ const ManageClassesScreen = ({ navigation }: any) => {
         <Text style={[styles.className, { color: colors.text, marginBottom: 0 }]}>{item.name}</Text>
         {item.code ? (
           <View style={{ backgroundColor: '#eff6ff', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: '#bfdbfe' }}>
-            <Text style={{ fontSize: 11, color: '#1d4ed8', fontFamily: 'IRANSansX', fontWeight: 'bold' }}>
+            <Text style={{ fontSize: 11, color: '#1d4ed8', fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold' }}>
               کد: {toPersianDigits(item.code)}
             </Text>
           </View>
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   },
   backBtn: { padding: 4 },
   addBtn: { padding: 4 },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', fontFamily: 'IRANSansX' },
+  headerTitle: { fontSize: 18, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold' },
   listContent: { padding: 16 },
   classCard: {
     padding: 16,
@@ -113,10 +113,10 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
   },
-  className: { fontSize: 16, fontWeight: 'bold', fontFamily: 'IRANSansX', marginBottom: 8 },
+  className: { fontSize: 16, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold', marginBottom: 8 },
   detailRow: { flexDirection: 'row', alignItems: 'center' },
-  detailText: { fontSize: 13, fontFamily: 'IRANSansX', marginLeft: 4 },
-  emptyText: { textAlign: 'center', marginTop: 40, fontFamily: 'IRANSansX', fontSize: 14 },
+  detailText: { fontSize: 13, fontFamily: 'Estedad-FD-Regular', marginLeft: 4 },
+  emptyText: { textAlign: 'center', marginTop: 40, fontFamily: 'Estedad-FD-Regular', fontSize: 14 },
 });
 
 export default ManageClassesScreen;

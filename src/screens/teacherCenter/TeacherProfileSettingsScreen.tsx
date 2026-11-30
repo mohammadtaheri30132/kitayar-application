@@ -27,6 +27,7 @@ import {
   CheckCircle2,
 } from 'lucide-react-native';
 import ImagePicker from 'react-native-image-crop-picker';
+import { requestGalleryPermission } from '../../utils/permissionHelpers';
 import { communityService } from '../../services/community/communityService';
 import { FONT_FAMILY } from '../../theme/typography';
 import { showSuccess, showError, showWarning } from '../../components/feedback';
@@ -86,6 +87,12 @@ export const TeacherProfileSettingsScreen: React.FC = () => {
 
   const handlePickCover = async () => {
     try {
+      const hasPerm = await requestGalleryPermission();
+      if (!hasPerm) {
+        showWarning('برای انتخاب تصویر کاور، دسترسی گالری مورد نیاز است.');
+        return;
+      }
+
       const image = await ImagePicker.openPicker({
         mediaType: 'photo',
         cropping: true,
@@ -117,6 +124,12 @@ export const TeacherProfileSettingsScreen: React.FC = () => {
 
   const handlePickAvatar = async () => {
     try {
+      const hasPerm = await requestGalleryPermission();
+      if (!hasPerm) {
+        showWarning('برای انتخاب عکس پروفایل، دسترسی گالری مورد نیاز است.');
+        return;
+      }
+
       const image = await ImagePicker.openPicker({
         mediaType: 'photo',
         cropping: true,
@@ -185,11 +198,11 @@ export const TeacherProfileSettingsScreen: React.FC = () => {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Top Header */}
       <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()} activeOpacity={0.7}>
-          <ChevronRight size={24} color={colors.text} />
+        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.surfaceVariant }]} onPress={() => navigation.goBack()} activeOpacity={0.7}>
+          <ChevronRight size={22} color={colors.text} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>ویرایش مشخصات و پروفایل</Text>
-        <View style={{ width: 32 }} />
+        <View style={{ width: 38 }} />
       </View>
 
       {loading ? (
@@ -200,7 +213,7 @@ export const TeacherProfileSettingsScreen: React.FC = () => {
       ) : (
         <KeyboardAvoidingView
           style={{ flex: 1 }}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}
         >
           <ScrollView
@@ -360,20 +373,24 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    height: 56,
-    flexDirection: 'row',
+    paddingVertical: 12,
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     borderBottomWidth: 1,
   },
   backBtn: {
-    padding: 6,
-    borderRadius: 8,
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   headerTitle: {
     fontSize: 16,
     fontFamily: FONT_FAMILY.bold,
+    textAlign: 'center',
   },
   centerContainer: {
     flex: 1,

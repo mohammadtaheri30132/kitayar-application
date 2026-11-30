@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { padding: 4 },
-  headerTitle: { fontSize: 16.5, fontWeight: 'bold', fontFamily: 'IRANSansX' },
+  headerTitle: { fontSize: 16.5, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold' },
   content: { padding: 16, paddingBottom: 60 },
   successBanner: {
     borderRadius: 14,
@@ -162,14 +162,14 @@ const styles = StyleSheet.create({
   successTitle: {
     fontSize: 15,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#065f46',
     textAlign: 'center',
     marginBottom: 6,
   },
   successDesc: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#047857',
     textAlign: 'center',
     lineHeight: 18,
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 13.5,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
   infoRow: {
     flexDirection: 'row-reverse',
@@ -192,11 +192,11 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
   infoValue: {
     fontSize: 12.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     fontWeight: '600',
   },
   actionsContainer: {
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   },
   shareBtnText: {
     fontSize: 13.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     color: '#ffffff',
   },
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
   },
   startScanBtnText: {
     fontSize: 13.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     color: '#4f46e5',
   },
@@ -245,12 +245,12 @@ const styles = StyleSheet.create({
   },
   sheetStudentIndex: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     marginLeft: 6,
   },
   sheetStudentName: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     fontWeight: '600',
   },
   sheetCodeBadge: {
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
   },
   sheetCodeText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     color: '#6d28d9',
     letterSpacing: 0.5,

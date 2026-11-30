@@ -61,7 +61,7 @@ export default function AddBottomSheet({
         />
         <ActionItem
           icon={CheckSquare}
-          label="افزودن کار و تسک روزانه"
+          label="افزودن کار روزانه"
           color="#10b981"
           onPress={() => {
             onClose();

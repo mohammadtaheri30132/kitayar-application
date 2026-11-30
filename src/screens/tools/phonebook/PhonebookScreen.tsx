@@ -411,11 +411,17 @@ export const PhonebookScreen: React.FC = () => {
       {/* Interactive Breadcrumb Bar (Visible when drilled down) */}
       {navHistory.length > 1 && (
         <View style={[styles.breadcrumbBar, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.breadcrumbScroll}>
-            {navHistory.map((item, idx) => {
+          <FlatList
+            horizontal
+            inverted
+            data={navHistory}
+            keyExtractor={(_, idx) => `crumb-${idx}`}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.breadcrumbScroll}
+            renderItem={({ item, index: idx }) => {
               const isLast = idx === navHistory.length - 1;
               return (
-                <View key={idx} style={styles.breadcrumbItemWrap}>
+                <View style={styles.breadcrumbItemWrap}>
                   <TouchableOpacity
                     style={[styles.breadcrumbPill, isLast && styles.breadcrumbPillActive]}
                     onPress={() => handleBreadcrumbClick(idx)}
@@ -428,8 +434,8 @@ export const PhonebookScreen: React.FC = () => {
                   {!isLast && <ChevronLeft size={14} color={colors.textLight} style={{ marginHorizontal: 4 }} />}
                 </View>
               );
-            })}
-          </ScrollView>
+            }}
+          />
         </View>
       )}
 
@@ -518,10 +524,15 @@ export const PhonebookScreen: React.FC = () => {
                 </Text>
               </View>
 
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.emergencyScroll}>
-                {emergencyContacts.map(em => (
+              <FlatList
+                horizontal
+                inverted
+                data={emergencyContacts}
+                keyExtractor={(em) => em._id}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.emergencyScroll}
+                renderItem={({ item: em }) => (
                   <TouchableOpacity
-                    key={em._id}
                     style={[styles.emergencyQuickPill, { backgroundColor: '#fee2e2', borderColor: '#fca5a5' }]}
                     activeOpacity={0.8}
                     onPress={() => handleCall(em.phoneNumber)}
@@ -532,8 +543,8 @@ export const PhonebookScreen: React.FC = () => {
                     <Text style={styles.emergencyPillTitle}>{em.title}</Text>
                     <Text style={styles.emergencyPillNumber}>{toPersianDigits(em.phoneNumber)}</Text>
                   </TouchableOpacity>
-                ))}
-              </ScrollView>
+                )}
+              />
             </View>
 
             {/* Main Categories Section */}

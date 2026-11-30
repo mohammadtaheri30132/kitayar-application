@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, I18nManager, KeyboardAvoidingView, Platform } from 'react-native';
 import { Play, Pause, Square, Flag, Users } from 'lucide-react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../../context/ThemeContext';
+import { ToolHeader } from '../../../components/common/ToolHeader';
 
 interface RecordItem {
   id: string;
@@ -59,8 +61,10 @@ const StopwatchScreen = () => {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <ToolHeader title="کرنومتر ورزشی" />
+      <View style={styles.container}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <View style={[styles.timerContainer, { backgroundColor: colors.card }]}>
           <Text style={[styles.timerText, { color: colors.text }]}>{formatTime(time)}</Text>
         </View>
@@ -118,7 +122,8 @@ const StopwatchScreen = () => {
           ))}
         </ScrollView>
       </KeyboardAvoidingView>
-    </View>
+      </View>
+    </SafeAreaView>
   );
 };
 
@@ -137,22 +142,22 @@ const styles = StyleSheet.create({
   },
   btnText: { color: '#fff', fontSize: 16, fontWeight: 'bold', marginHorizontal: 8 },
   recordInputContainer: {
-    flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse', alignItems: 'center',
+    flexDirection: 'row-reverse', alignItems: 'center',
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1, marginBottom: 16
   },
-  input: { flex: 1, paddingHorizontal: 12, fontFamily: 'IRANSansX', textAlign: I18nManager.isRTL ? 'right' : 'left' },
+  input: { flex: 1, paddingHorizontal: 12, fontFamily: 'Estedad-FD-Regular', textAlign: 'right' },
   recordBtn: {
-    flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8
+    flexDirection: 'row-reverse', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8
   },
   recordBtnText: { color: '#fff', fontSize: 12, fontWeight: 'bold', marginHorizontal: 4 },
   recordsList: { flex: 1 },
   recordItem: {
-    flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse', justifyContent: 'space-between', alignItems: 'center',
-    padding: 16, borderRadius: 12, borderWidth: 1, marginBottom: 8
+    flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center',
+    padding: 16, borderRadius: 16, borderWidth: 1, marginBottom: 8
   },
-  recordLeft: { flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse', alignItems: 'center' },
+  recordLeft: { flexDirection: 'row-reverse', alignItems: 'center' },
   recordIndex: { fontSize: 14, marginHorizontal: 8, fontFamily: 'monospace' },
-  recordName: { fontSize: 16, fontWeight: '500', fontFamily: 'IRANSansX' },
+  recordName: { fontSize: 16, fontWeight: '500', fontFamily: 'Estedad-FD-Bold' },
   recordTime: { fontSize: 18, fontWeight: 'bold', fontFamily: 'monospace' },
 });
 

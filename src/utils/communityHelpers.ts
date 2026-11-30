@@ -4,7 +4,7 @@ import { api } from '../api/axiosConfig';
 const VIDEO_EXT_REGEX = /\.(mp4|mov|m4v|webm|mkv|3gp|avi)(\?.*)?$/i;
 
 export const getServerRootUrl = (): string => {
-  const base = api.defaults.baseURL || 'https://class.kitayar.ir';
+  const base = api.defaults.baseURL || 'https://api.kitayar.ir';
   return base.replace(/\/api\/?$/, '');
 };
 

@@ -212,8 +212,8 @@ const styles = StyleSheet.create({
   },
   backBtn: { padding: 4 },
   scanHeaderBtn: { padding: 6, borderRadius: 8, backgroundColor: '#ede9fe' },
-  headerTitle: { fontSize: 16, fontWeight: 'bold', fontFamily: 'IRANSansX' },
-  headerSubtitle: { fontSize: 11, fontFamily: 'IRANSansX', marginTop: 2 },
+  headerTitle: { fontSize: 16, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold' },
+  headerSubtitle: { fontSize: 11, fontFamily: 'Estedad-FD-Bold', marginTop: 2 },
   content: { padding: 16, paddingBottom: 60 },
   heroCard: {
     borderRadius: 14,
@@ -232,11 +232,11 @@ const styles = StyleSheet.create({
   heroStatValue: {
     fontSize: 18,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
   heroStatLabel: {
     fontSize: 10,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#64748b',
     marginTop: 2,
   },
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
   },
   scanNextBtnText: {
     fontSize: 13.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     color: '#ffffff',
   },
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
   studentResultRow: {
     flexDirection: 'row-reverse',
@@ -288,17 +288,17 @@ const styles = StyleSheet.create({
   },
   studentIndex: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     marginLeft: 6,
   },
   studentName: {
     fontSize: 13.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
   },
   sheetCodeText: {
     fontSize: 10,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#64748b',
     marginTop: 2,
   },
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
   },
   gradedScoreText: {
     fontSize: 11.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     color: '#166534',
   },
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
   },
   pendingBadgeText: {
     fontSize: 10.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     fontWeight: '600',
     color: '#92400e',
   },

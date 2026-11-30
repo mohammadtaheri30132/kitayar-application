@@ -2,7 +2,7 @@ import { api } from './axiosConfig';
 
 export interface TeacherEvent {
   _id?: string;
-  type: 'general' | 'meeting' | 'exam' | 'workshop' | 'personal' | 'school_event' | 'other';
+  type: 'general' | 'meeting' | 'exam' | 'workshop' | 'personal' | 'school_event' | 'in_service' | 'other';
   title: string;
   date: string;
   startTime?: string;
@@ -25,6 +25,8 @@ export interface TeacherTask {
   status: 'pending' | 'completed';
   forWhere?: string;
   forWhom?: string;
+  isRoutine?: boolean;
+  reminderEnabled?: boolean;
 }
 
 export interface DailyNote {
@@ -165,6 +167,16 @@ export const PlanningService = {
       return response.data;
     } catch (error) {
       console.warn('API updateTask failed');
+      throw error;
+    }
+  },
+
+  deleteTask: async (id: string): Promise<{ success: boolean }> => {
+    try {
+      const response = await api.delete(`/teacher/tasks/${id}`);
+      return response.data;
+    } catch (error) {
+      console.warn('API deleteTask failed');
       throw error;
     }
   },

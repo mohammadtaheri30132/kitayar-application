@@ -38,6 +38,7 @@ import com.kitayar.modules.noisemeter.ClassroomNoiseMeterPackage
 import com.kitayar.modules.questions.NativeQuestionListPackage
 import com.kitayar.modules.chat.NativeChatPackage
 import com.kitayar.modules.classroom.KitayarClassroomPackage
+import com.kitayar.modules.localnotification.LocalNotificationPackage
 
 class MainApplication : Application(), ReactApplication {
 
@@ -80,6 +81,7 @@ class MainApplication : Application(), ReactApplication {
           add(NativeQuestionListPackage())
           add(NativeChatPackage())
           add(KitayarClassroomPackage())
+          add(LocalNotificationPackage())
         },
     )
   }
@@ -91,6 +93,55 @@ class MainApplication : Application(), ReactApplication {
       android.util.Log.e("KitayarScanner", "Unable to load OpenCV")
     } else {
       android.util.Log.d("KitayarScanner", "OpenCV loaded successfully")
+    }
+
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+      val channelId = "kitayar_default_channel"
+      val channelName = "اعلان‌های کیتایار"
+      val channelDescription = "دریافت اعلانات و پیام‌های مهم کیتایار"
+      val importance = android.app.NotificationManager.IMPORTANCE_HIGH
+      val channel = android.app.NotificationChannel(channelId, channelName, importance).apply {
+        description = channelDescription
+        enableLights(true)
+        enableVibration(true)
+      }
+      val notificationManager = getSystemService(android.app.NotificationManager::class.java)
+      notificationManager?.createNotificationChannel(channel)
+    }
+
+    try {
+      val regular = android.graphics.Typeface.createFromAsset(assets, "fonts/Estedad-FD-Regular.ttf")
+      val bold = android.graphics.Typeface.createFromAsset(assets, "fonts/Estedad-FD-Bold.ttf")
+      val medium = android.graphics.Typeface.createFromAsset(assets, "fonts/Estedad-FD-Medium.ttf")
+      val rfm = com.facebook.react.common.assets.ReactFontManager.getInstance()
+      val families = arrayOf(
+        "Estedad-FD-Bold",
+        "Estedad-FD-Regular",
+        "Estedad-FD-Medium",
+        "Estedad-FD-Light",
+        "Estedad-FD-Black",
+        "Estedad-FD-ExtraBold",
+        "Estedad-FD",
+        "Estedad",
+        "IRANSansX",
+        "IRANSansX-Bold",
+        "IRANSansX-Regular",
+        "IRANSansX-Medium",
+        "sans-serif",
+        "sans-serif-medium",
+        "sans-serif-bold",
+        ""
+      )
+      for (fam in families) {
+        val baseFont = if (fam.contains("Bold")) bold else if (fam.contains("Medium")) medium else regular
+        rfm.setTypeface(fam, android.graphics.Typeface.NORMAL, baseFont)
+        rfm.setTypeface(fam, android.graphics.Typeface.BOLD, bold)
+        rfm.setTypeface(fam, android.graphics.Typeface.ITALIC, baseFont)
+        rfm.setTypeface(fam, android.graphics.Typeface.BOLD_ITALIC, bold)
+        rfm.addCustomFont(fam, baseFont)
+      }
+    } catch (e: Exception) {
+      android.util.Log.e("KitayarFont", "Global font init error: ${e.message}")
     }
 
     loadReactNative(this)

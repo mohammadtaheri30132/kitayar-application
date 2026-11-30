@@ -1,7 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, I18nManager } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { MessageCircleQuestion, UserCheck } from 'lucide-react-native';
 import { useTheme } from '../../../context/ThemeContext';
+import { spacing, radius } from '../../../theme/tokens';
+import { FONT_FAMILY } from '../../../theme/typography';
 
 export type TabType = 'qna' | 'my_questions';
 
@@ -12,23 +14,29 @@ interface Props {
 
 const InteractionTabs = ({ activeTab, onChangeTab }: Props) => {
   const { colors } = useTheme();
-
-  // Safety fallback
   const currentTab: TabType = activeTab === 'my_questions' ? 'my_questions' : 'qna';
 
   const renderTab = (id: TabType, label: string, Icon: any) => {
     const isActive = currentTab === id;
     return (
-      <TouchableOpacity 
+      <TouchableOpacity
         style={[
-          styles.tab, 
-          isActive && { borderBottomColor: colors.primary, borderBottomWidth: 3 }
-        ]} 
+          styles.tab,
+          isActive && [styles.activeTabShadow, { backgroundColor: colors.primary }],
+        ]}
         onPress={() => onChangeTab(id)}
-        activeOpacity={0.7}
+        activeOpacity={0.8}
       >
-        <Icon color={isActive ? colors.primary : colors.textLight} size={20} />
-        <Text style={[styles.tabText, { color: isActive ? colors.primary : colors.textLight }]}>
+        <Icon color={isActive ? colors.textOnPrimary : colors.textLight} size={17} />
+        <Text
+          style={[
+            styles.tabText,
+            {
+              color: isActive ? colors.textOnPrimary : colors.textLight,
+              fontFamily: isActive ? FONT_FAMILY.bold : FONT_FAMILY.medium,
+            },
+          ]}
+        >
           {label}
         </Text>
       </TouchableOpacity>
@@ -36,32 +44,45 @@ const InteractionTabs = ({ activeTab, onChangeTab }: Props) => {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-      {renderTab('qna', 'پرسش و پاسخ', MessageCircleQuestion)}
-      {renderTab('my_questions', 'پرسش‌های من', UserCheck)}
+    <View style={[styles.outerWrap, { backgroundColor: colors.background }]}>
+      <View style={[styles.container, { backgroundColor: colors.surfaceVariant }]}>
+        {renderTab('qna', 'پرسش و پاسخ', MessageCircleQuestion)}
+        {renderTab('my_questions', 'پرسش‌های من', UserCheck)}
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  outerWrap: {
+    paddingHorizontal: spacing.base,
+    paddingVertical: spacing.md,
+  },
   container: {
-    flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse',
-    borderBottomWidth: 1,
-    paddingHorizontal: 8,
+    flexDirection: 'row-reverse',
+    borderRadius: radius.full,
+    padding: 4,
+    gap: 4,
   },
   tab: {
     flex: 1,
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 12,
+    paddingVertical: 9,
+    borderRadius: radius.full,
+    gap: 6,
+  },
+  activeTabShadow: {
+    elevation: 1,
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
   },
   tabText: {
-    fontFamily: 'IRANSansX',
-    fontSize: 14,
-    fontWeight: 'bold',
-    marginHorizontal: 8,
-  }
+    fontSize: 13,
+  },
 });
 
 export default InteractionTabs;

@@ -11,7 +11,7 @@ import { showError } from '../../components/feedback';
 import { api } from '../../api/axiosConfig';
 import { COLORS } from '../../theme/colors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronRight, Calendar, CheckCircle, Clock } from 'lucide-react-native';
+import { ChevronRight, ChevronLeft, Calendar, CheckCircle, Clock } from 'lucide-react-native';
 
 const ClassAttendanceScreen = ({ route, navigation }: any) => {
   const { currentClassId, currentClassName } = route.params;
@@ -70,21 +70,21 @@ const ClassAttendanceScreen = ({ route, navigation }: any) => {
           </Text>
         </View>
       </View>
-      <ChevronRight size={20} color={COLORS.textLight} style={{ transform: [{ rotate: '180deg' }] }} />
+      <ChevronLeft size={20} color={COLORS.textLight} />
     </TouchableOpacity>
   );
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: Math.max(insets.top, 20) }]}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 14) }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <ChevronRight size={24} color={COLORS.textLight} />
+          <ChevronRight size={22} color={COLORS.text} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={styles.headerTitle}>حضور و غیاب</Text>
           <Text style={styles.headerSubtitle}>{currentClassName}</Text>
         </View>
-        <View style={{ width: 40 }} />
+        <View style={{ width: 38 }} />
       </View>
 
       <View style={styles.content}>
@@ -130,8 +130,8 @@ const ClassAttendanceScreen = ({ route, navigation }: any) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, backgroundColor: COLORS.surface, elevation: 2 },
-  backButton: { padding: 8 },
+  header: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 14, backgroundColor: COLORS.surface, borderBottomWidth: 1, borderBottomColor: COLORS.border },
+  backButton: { width: 38, height: 38, borderRadius: 9999, backgroundColor: '#f1f5f9', justifyContent: 'center', alignItems: 'center' },
   headerCenter: { alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: 'bold', color: COLORS.text },
   headerSubtitle: { fontSize: 13, color: COLORS.textLight, marginTop: 4 },
@@ -139,18 +139,18 @@ const styles = StyleSheet.create({
   content: { flex: 1 },
   listContent: { padding: 16, paddingBottom: 100 },
   
-  statsContainer: { flexDirection: 'row', justifyContent: 'space-between', padding: 16, paddingBottom: 0 },
+  statsContainer: { flexDirection: 'row-reverse', justifyContent: 'space-between', padding: 16, paddingBottom: 0 },
   statBox: { flex: 1, backgroundColor: COLORS.surface, marginHorizontal: 4, padding: 12, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: COLORS.border },
   statTitle: { fontSize: 11, color: COLORS.textLight, marginBottom: 4 },
   statValue: { fontSize: 18, fontWeight: 'bold', color: COLORS.text },
 
-  card: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: COLORS.surface, padding: 16, borderRadius: 16, marginBottom: 12, borderWidth: 1, borderColor: COLORS.border },
-  cardInfo: { flexDirection: 'row', alignItems: 'center', flex: 1 },
+  card: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', backgroundColor: COLORS.surface, padding: 16, borderRadius: 20, marginBottom: 12, borderWidth: 1, borderColor: COLORS.border, elevation: 1, shadowColor: '#0f172a', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8 },
+  cardInfo: { flexDirection: 'row-reverse', alignItems: 'center', flex: 1 },
   avatar: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center', marginLeft: 12 },
-  cardTextContainer: { flex: 1, marginRight: 10 },
-  studentName: { fontSize: 15, fontWeight: 'bold', color: COLORS.text, marginBottom: 4, textAlign: 'left' },
-  studentPhone: { fontSize: 13, color: COLORS.textLight, marginBottom: 4, textAlign: 'left' },
-  statusText: { fontSize: 12, color: COLORS.textLight, textAlign: 'left', fontWeight: 'bold' },
+  cardTextContainer: { flex: 1, alignItems: 'flex-end', marginLeft: 10 },
+  studentName: { fontSize: 15, fontWeight: 'bold', color: COLORS.text, marginBottom: 4, textAlign: 'right' },
+  studentPhone: { fontSize: 13, color: COLORS.textLight, marginBottom: 4, textAlign: 'right' },
+  statusText: { fontSize: 12, color: COLORS.textLight, textAlign: 'right', fontWeight: 'bold' },
   
   emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingTop: 60, paddingHorizontal: 20 },
   emptyText: { color: COLORS.textLight, fontSize: 14, textAlign: 'center', marginTop: 12 },

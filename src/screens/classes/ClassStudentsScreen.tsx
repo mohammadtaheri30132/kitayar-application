@@ -96,7 +96,7 @@ const ClassStudentsScreen = ({ route, navigation }: any) => {
       >
         <Text style={styles.studentIndex}>{index + 1}</Text>
         <View style={styles.cardTextContainer}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row-reverse', alignItems: 'center' }}>
             <Text style={styles.studentName}>{displayName}</Text>
             {item.isVerified ? (
               <BadgeCheck size={16} color="#0284c7" fill="#0284c7" style={{ marginRight: 6 }} />
@@ -110,15 +110,15 @@ const ClassStudentsScreen = ({ route, navigation }: any) => {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: Math.max(insets.top, 20) }]}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 14) }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <ChevronRight size={24} color={COLORS.textLight} />
+          <ChevronRight size={22} color={COLORS.text} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={styles.headerTitle}>لیست دانش‌آموزان</Text>
           <Text style={styles.headerSubtitle}>{currentClassName}</Text>
         </View>
-        <View style={{ width: 40 }} />
+        <View style={{ width: 38 }} />
       </View>
 
       <View style={styles.content}>
@@ -204,18 +204,19 @@ const ClassStudentsScreen = ({ route, navigation }: any) => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FAFAFA' },
   header: { 
-    flexDirection: 'row', 
+    flexDirection: 'row-reverse', 
     justifyContent: 'space-between', 
     alignItems: 'center', 
-    padding: 16, 
+    paddingHorizontal: 16,
+    paddingBottom: 14,
     backgroundColor: '#fff', 
     borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0'
   },
-  backButton: { padding: 8 },
+  backButton: { width: 38, height: 38, borderRadius: 9999, backgroundColor: '#f1f5f9', justifyContent: 'center', alignItems: 'center' },
   headerCenter: { alignItems: 'center' },
-  headerTitle: { fontSize: 17, fontFamily: 'IRANSansX', fontWeight: 'bold', color: COLORS.text },
-  headerSubtitle: { fontSize: 12, fontFamily: 'IRANSansX', color: COLORS.textLight, marginTop: 4 },
+  headerTitle: { fontSize: 17, fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold', color: COLORS.text },
+  headerSubtitle: { fontSize: 12, fontFamily: 'Estedad-FD-Bold', color: COLORS.textLight, marginTop: 4 },
   
   content: { flex: 1 },
   listWrapper: {
@@ -251,7 +252,7 @@ const styles = StyleSheet.create({
     borderColor: '#bfdbfe',
     gap: 6,
   },
-  addBtnText: { color: COLORS.primary, fontSize: 13, fontFamily: 'IRANSansX', fontWeight: 'bold' },
+  addBtnText: { color: COLORS.primary, fontSize: 13, fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold' },
   shareBtnContainer: {
     flex: 1.3,
     backgroundColor: COLORS.primary,
@@ -267,10 +268,10 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     gap: 6,
   },
-  shareBtnText: { color: '#ffffff', fontSize: 13, fontFamily: 'IRANSansX', fontWeight: 'bold' },
+  shareBtnText: { color: '#ffffff', fontSize: 13, fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold' },
   
   card: { 
-    flexDirection: 'row', 
+    flexDirection: 'row-reverse', 
     alignItems: 'center', 
     paddingVertical: 14, 
     paddingHorizontal: 16,
@@ -279,33 +280,33 @@ const styles = StyleSheet.create({
   },
   studentIndex: {
     fontSize: 14,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#CBD5E1',
     fontWeight: 'bold',
     width: 30,
     textAlign: 'center'
   },
-  cardTextContainer: { flex: 1, marginRight: 10, alignItems: 'flex-start' },
-  studentName: { fontSize: 15, fontFamily: 'IRANSansX', fontWeight: '600', color: COLORS.text, marginBottom: 4 },
-  studentPhone: { fontSize: 13, fontFamily: 'IRANSansX', color: COLORS.textLight },
+  cardTextContainer: { flex: 1, marginRight: 10, alignItems: 'flex-end' },
+  studentName: { fontSize: 15, fontFamily: 'Estedad-FD-Medium', fontWeight: '600', color: COLORS.text, marginBottom: 4, textAlign: 'right' },
+  studentPhone: { fontSize: 13, fontFamily: 'Estedad-FD-Regular', color: COLORS.textLight, textAlign: 'right' },
   
   emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingTop: 60 },
-  emptyText: { color: COLORS.textLight, fontSize: 14, fontFamily: 'IRANSansX' },
+  emptyText: { color: COLORS.textLight, fontSize: 14, fontFamily: 'Estedad-FD-Regular' },
 
   pendingBanner: {
     backgroundColor: '#eff6ff',
     borderWidth: 1.5,
     borderColor: '#bfdbfe',
-    borderRadius: 14,
+    borderRadius: 16,
     marginHorizontal: 16,
     marginTop: 14,
     padding: 12,
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   pendingBannerLeft: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     flex: 1,
   },
@@ -320,17 +321,17 @@ const styles = StyleSheet.create({
   },
   pendingBannerTitle: {
     fontSize: 13.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#1e3a8a',
-    textAlign: 'left',
+    textAlign: 'right',
   },
   pendingBannerSub: {
     fontSize: 11.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#3b82f6',
     marginTop: 2,
-    textAlign: 'left',
+    textAlign: 'right',
   },
   reviewBtn: {
     backgroundColor: '#2563eb',
@@ -340,7 +341,7 @@ const styles = StyleSheet.create({
   },
   reviewBtnText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#ffffff',
   },

@@ -249,12 +249,12 @@ const StudentProfileViewScreen = ({ route, navigation }: any) => {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: Math.max(insets.top, 20) }]}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 14) }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <ChevronRight size={24} color={COLORS.textLight} />
+          <ChevronRight size={22} color={COLORS.text} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center' }}>
             <Text style={styles.headerTitle}>
               {editForm.firstName || editForm.lastName ? `${editForm.firstName} ${editForm.lastName}` : 'بدون نام'}
             </Text>
@@ -264,7 +264,7 @@ const StudentProfileViewScreen = ({ route, navigation }: any) => {
           </View>
           <Text style={styles.headerSubtitle}>{studentPhone}</Text>
         </View>
-        <View style={{ width: 40 }} />
+        <View style={{ width: 38 }} />
       </View>
 
       {renderTabHeader()}
@@ -332,7 +332,7 @@ const StudentProfileViewScreen = ({ route, navigation }: any) => {
                         <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
                           <Text style={styles.cardTitle}>{hw.title}</Text>
                           <View style={{ backgroundColor: stBg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}>
-                            <Text style={{ fontSize: 11, color: stColor, fontFamily: 'IRANSansX', fontWeight: 'bold' }}>
+                            <Text style={{ fontSize: 11, color: stColor, fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold' }}>
                               {stLabel}
                             </Text>
                           </View>
@@ -345,7 +345,7 @@ const StudentProfileViewScreen = ({ route, navigation }: any) => {
                         {hw.items && hw.items.length > 0 && (
                           <View style={{ backgroundColor: '#f8fafc', padding: 8, borderRadius: 8, marginTop: 8 }}>
                             {hw.items.slice(0, 3).map((it: any, i: number) => (
-                              <Text key={i} style={{ fontSize: 11.5, fontFamily: 'IRANSansX', color: '#475569', marginBottom: 2, textAlign: 'right' }}>
+                              <Text key={i} style={{ fontSize: 11.5, fontFamily: 'Estedad-FD-Regular', color: '#475569', marginBottom: 2, textAlign: 'right' }}>
                                 • {it.title}
                               </Text>
                             ))}
@@ -578,43 +578,46 @@ const StudentProfileViewScreen = ({ route, navigation }: any) => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FAFAFA' },
   header: { 
-    flexDirection: 'row', 
+    flexDirection: 'row-reverse', 
     justifyContent: 'space-between', 
     alignItems: 'center', 
-    padding: 16, 
+    paddingHorizontal: 16,
+    paddingBottom: 14,
     backgroundColor: '#fff', 
     borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0'
   },
-  backButton: { padding: 8 },
+  backButton: { width: 38, height: 38, borderRadius: 9999, backgroundColor: '#f1f5f9', justifyContent: 'center', alignItems: 'center' },
   headerCenter: { alignItems: 'center' },
-  headerTitle: { fontSize: 17, fontFamily: 'IRANSansX', fontWeight: 'bold', color: COLORS.text },
-  headerSubtitle: { fontSize: 12, fontFamily: 'IRANSansX', color: COLORS.textLight, marginTop: 4 },
+  headerTitle: { fontSize: 17, fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold', color: COLORS.text },
+  headerSubtitle: { fontSize: 12, fontFamily: 'Estedad-FD-Bold', color: COLORS.textLight, marginTop: 4 },
 
   tabsContainer: {
     flexDirection: 'row-reverse',
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
-    paddingHorizontal: 8
+    backgroundColor: '#f1f5f9',
+    marginHorizontal: 12,
+    marginVertical: 10,
+    borderRadius: 9999,
+    padding: 4,
+    gap: 2,
   },
   tab: {
     flex: 1,
-    paddingVertical: 14,
+    paddingVertical: 9,
     alignItems: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent'
+    borderRadius: 9999,
   },
   activeTab: {
-    borderBottomColor: COLORS.primary
+    backgroundColor: COLORS.primary,
   },
   tabText: {
-    fontFamily: 'IRANSansX',
-    fontSize: 13,
+    fontFamily: 'Estedad-FD-Regular',
+    fontSize: 11,
     color: COLORS.textLight
   },
   activeTabText: {
-    color: COLORS.primary,
+    color: '#ffffff',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold'
   },
 
@@ -636,11 +639,11 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
   },
   statBox: { flex: 1, alignItems: 'center' },
-  statValue: { fontSize: 20, fontFamily: 'IRANSansX', fontWeight: 'bold', marginBottom: 4 },
-  statLabel: { fontSize: 11, fontFamily: 'IRANSansX', color: COLORS.textLight, textAlign: 'center' },
+  statValue: { fontSize: 20, fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold', marginBottom: 4 },
+  statLabel: { fontSize: 11, fontFamily: 'Estedad-FD-Regular', color: COLORS.textLight, textAlign: 'center' },
 
   // Timeline
-  sectionTitle: { fontSize: 16, fontFamily: 'IRANSansX', fontWeight: 'bold', color: COLORS.text, marginBottom: 16, textAlign: 'right' },
+  sectionTitle: { fontSize: 16, fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold', color: COLORS.text, marginBottom: 16, textAlign: 'right' },
   timelineItem: {
     flexDirection: 'row-reverse',
     marginBottom: 16,
@@ -664,9 +667,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center'
   },
-  timelineDate: { fontSize: 13, fontFamily: 'IRANSansX', color: COLORS.textLight },
-  timelineSubject: { fontSize: 14, fontFamily: 'IRANSansX', color: COLORS.text, fontWeight: '600' },
-  timelineStatus: { fontSize: 13, fontFamily: 'IRANSansX', fontWeight: 'bold' },
+  timelineDate: { fontSize: 13, fontFamily: 'Estedad-FD-Regular', color: COLORS.textLight },
+  timelineSubject: { fontSize: 14, fontFamily: 'Estedad-FD-Medium', color: COLORS.text, fontWeight: '600' },
+  timelineStatus: { fontSize: 13, fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold' },
 
   // Cards
   card: {
@@ -680,12 +683,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between'
   },
-  cardTitle: { fontSize: 15, fontFamily: 'IRANSansX', fontWeight: 'bold', color: COLORS.text, marginBottom: 4, textAlign: 'right' },
-  cardSubtitle: { fontSize: 13, fontFamily: 'IRANSansX', color: COLORS.textLight, textAlign: 'right' },
-  statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, fontSize: 12, fontFamily: 'IRANSansX', overflow: 'hidden' },
+  cardTitle: { fontSize: 15, fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold', color: COLORS.text, marginBottom: 4, textAlign: 'right' },
+  cardSubtitle: { fontSize: 13, fontFamily: 'Estedad-FD-Bold', color: COLORS.textLight, textAlign: 'right' },
+  statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, fontSize: 12, fontFamily: 'Estedad-FD-Regular', overflow: 'hidden' },
   statusGood: { backgroundColor: '#dcfce7', color: '#166534' },
   statusNeutral: { backgroundColor: '#f1f5f9', color: '#475569' },
-  scoreText: { marginTop: 6, fontSize: 14, fontFamily: 'IRANSansX', fontWeight: 'bold', color: COLORS.primary },
+  scoreText: { marginTop: 6, fontSize: 14, fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold', color: COLORS.primary },
 
   // Notes
   noteCard: {
@@ -699,8 +702,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowOffset: { width: 0, height: 1 }
   },
-  noteTitle: { fontSize: 14, fontFamily: 'IRANSansX', color: COLORS.text, textAlign: 'right', lineHeight: 22 },
-  noteDate: { fontSize: 11, fontFamily: 'IRANSansX', color: COLORS.textLight, textAlign: 'left', marginTop: 8 },
+  noteTitle: { fontSize: 14, fontFamily: 'Estedad-FD-Bold', color: COLORS.text, textAlign: 'right', lineHeight: 22 },
+  noteDate: { fontSize: 11, fontFamily: 'Estedad-FD-Regular', color: COLORS.textLight, textAlign: 'left', marginTop: 8 },
   fab: {
     position: 'absolute',
     bottom: 24,
@@ -723,56 +726,56 @@ const styles = StyleSheet.create({
     backgroundColor: '#eff6ff',
     borderWidth: 1.5,
     borderColor: '#bfdbfe',
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 14,
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     marginBottom: 16,
   },
   verifiedStatusTitle: {
     fontSize: 13.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#0369a1',
-    textAlign: 'left',
+    textAlign: 'right',
   },
   verifiedStatusDesc: {
     fontSize: 11.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#0284c7',
     marginTop: 2,
     lineHeight: 18,
-    textAlign: 'left',
+    textAlign: 'right',
   },
   manualStatusCard: {
     backgroundColor: '#f8fafc',
     borderWidth: 1,
     borderColor: '#e2e8f0',
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 14,
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     marginBottom: 16,
   },
   manualStatusTitle: {
     fontSize: 13.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#475569',
-    textAlign: 'left',
+    textAlign: 'right',
   },
   manualStatusDesc: {
     fontSize: 11.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#64748b',
     marginTop: 2,
     lineHeight: 18,
-    textAlign: 'left',
+    textAlign: 'right',
   },
 
   // General Form
   inputGroup: { marginBottom: 16 },
-  label: { fontSize: 13, fontFamily: 'IRANSansX', color: COLORS.textLight, marginBottom: 8, textAlign: 'right' },
+  label: { fontSize: 13, fontFamily: 'Estedad-FD-Regular', color: COLORS.textLight, marginBottom: 8, textAlign: 'right' },
   input: {
     backgroundColor: '#fff',
     borderWidth: 1,
@@ -780,25 +783,25 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 14,
     fontSize: 14,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     textAlign: 'right'
   },
   saveBtn: {
     backgroundColor: COLORS.primary,
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 16,
     borderRadius: 12,
     marginTop: 16
   },
-  saveBtnText: { color: '#fff', fontSize: 15, fontFamily: 'IRANSansX', fontWeight: 'bold', marginLeft: 8 },
+  saveBtnText: { color: '#fff', fontSize: 15, fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold', marginLeft: 8 },
 
   // Modal
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   modalContent: { backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24 },
   modalHeader: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-  modalTitle: { fontSize: 18, fontFamily: 'IRANSansX', fontWeight: 'bold', color: COLORS.text },
+  modalTitle: { fontSize: 18, fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold', color: COLORS.text },
   colorsRow: { flexDirection: 'row-reverse', justifyContent: 'flex-start', marginBottom: 24, gap: 12 },
   colorCircle: { width: 40, height: 40, borderRadius: 20 },
 
@@ -813,10 +816,10 @@ const styles = StyleSheet.create({
   },
   hwQuickBtnText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
   },
-  emptyText: { textAlign: 'center', color: COLORS.textLight, fontFamily: 'IRANSansX', marginTop: 40, fontSize: 14 }
+  emptyText: { textAlign: 'center', color: COLORS.textLight, fontFamily: 'Estedad-FD-Regular', marginTop: 40, fontSize: 14 }
 });
 
 export default StudentProfileViewScreen;

@@ -1,7 +1,31 @@
-import axios from 'axios';
+import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getToken } from '../utils/storage';
 import { generateHMACSignature } from '../utils/security';
+import {
+  apiCache,
+  buildCacheKey,
+  getCachePolicy,
+  getMutationInvalidationTags,
+} from './apiCache';
+
+apiCache.setStorage(AsyncStorage);
+
+type NetworkStatusListener = (online: boolean) => void;
+const networkListeners = new Set<NetworkStatusListener>();
+
+export function subscribeNetworkStatus(listener: NetworkStatusListener): () => void {
+  networkListeners.add(listener);
+  return () => networkListeners.delete(listener);
+}
+
+export function emitNetworkStatus(online: boolean) {
+  networkListeners.forEach((fn) => {
+    try {
+      fn(online);
+    } catch {}
+  });
+}
 
 // کلیدهای ذخیره‌سازی وضعیت سرور در حافظه پایدار اپ
 export const SERVER_MODE_STORAGE_KEY = '@kitayar_server_mode';
@@ -9,7 +33,7 @@ export const CUSTOM_LOCAL_URL_STORAGE_KEY = '@kitayar_custom_local_url';
 
 // آدرس‌های دو حالت:
 // ۱. سرور آنلاین کیتایار (پیش‌فرض پروداکشن)
-export const PROD_SERVER_URL = 'https://class.kitayar.ir/api';
+export const PROD_SERVER_URL = 'https://api.kitayar.ir/api';
 
 // ۲. سرور محلی (حالت توسعه و شبیه‌ساز)
 export const DEFAULT_LOCAL_SERVER_URL = 'http://10.0.2.2:5001/api';
@@ -67,8 +91,15 @@ api.interceptors.request.use(
 // اینترسپتور پاسخ‌ها و خطاهای شبکه
 api.interceptors.response.use(
   (response) => {
+    emitNetworkStatus(true);
+    const method = (response.config.method || 'GET').toUpperCase();
+    if (method !== 'GET' && response.config.url) {
+      const tags = getMutationInvalidationTags(response.config.url);
+      if (tags.length > 0) {
+        apiCache.invalidateTags(tags);
+      }
+    }
     if (__DEV__) {
-      const method = (response.config.method || 'GET').toUpperCase();
       const fullUrl = (response.config.baseURL || '') + (response.config.url || '');
       console.log(`✅ [API Success] [${method}] ${fullUrl} (کد: ${response.status})`);
     }
@@ -81,14 +112,14 @@ api.interceptors.response.use(
     const status = error.response ? error.response.status : (error.code || 'NO_RESPONSE');
     const responseData = error.response?.data;
 
-    console.error(
-      `🚨 [خطای API] ----------------------------------------\n` +
-      `🌐 مسیر: [${method}] ${fullUrl}\n` +
-      `⚠️ وضعیت: ${status} (${error.message})\n` +
-      `📦 پارامترها: ${JSON.stringify(config.params || {})}\n` +
-      `📄 پاسخ سرور: ${JSON.stringify(responseData || 'پاسخی دریافت نشد - بررسی اتصال اینترنت یا سرور')}\n` +
-      `-------------------------------------------------------`
-    );
+    emitNetworkStatus(Boolean(error.response));
+
+    if (__DEV__) {
+      console.warn(
+        `⚠️ [API Error] [${method}] ${fullUrl} (${status})`,
+        responseData || error.message
+      );
+    }
 
     error.message = `${error.message} [مسیر: ${method} ${fullUrl}]`;
     error.url = fullUrl;
@@ -98,6 +129,55 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+// لایه کش و جلوگیری از درخواست‌های تکراری همزمان روی تمام api.get ها
+const rawGet = api.get.bind(api);
+api.get = (async <T = any, R = AxiosResponse<T>, D = any>(
+  url: string,
+  config?: AxiosRequestConfig<D> & { forceRefresh?: boolean }
+): Promise<R> => {
+  const policy = getCachePolicy(url);
+  const key = buildCacheKey(url, config?.params);
+  const forceRefresh = Boolean(config?.forceRefresh || config?.headers?.['x-cache-bypass']);
+
+  if (!forceRefresh && policy.ttlMs > 0) {
+    const cached = await apiCache.get<T>(key, policy.ttlMs);
+    if (cached?.isFresh) {
+      return {
+        data: cached.data,
+        status: 200,
+        statusText: 'OK',
+        headers: { 'x-from-cache': '1' },
+        config: (config || {}) as any,
+      } as unknown as R;
+    }
+  }
+
+  return apiCache.dedupe<R>(key, async () => {
+    try {
+      const response = await rawGet<T, R, D>(url, config);
+      if (policy.ttlMs > 0) {
+        apiCache.set(key, (response as any)?.data, policy);
+      }
+      return response as R;
+    } catch (err: any) {
+      // هنگام قطع اینترنت یا عدم دسترسی، در صورت وجود نسخه کش‌شده قبلی همان را نمایش بده تا صفحه کار کند
+      if (!err?.response && policy.ttlMs > 0) {
+        const stale = await apiCache.get<T>(key, policy.ttlMs);
+        if (stale) {
+          return {
+            data: stale.data,
+            status: 200,
+            statusText: 'OK',
+            headers: { 'x-from-cache': 'stale' },
+            config: (config || {}) as any,
+          } as unknown as R;
+        }
+      }
+      throw err;
+    }
+  });
+}) as typeof api.get;
 
 // دریافت تنظیمات جاری سرور
 export async function getServerConfig(): Promise<{ mode: ServerMode; url: string }> {

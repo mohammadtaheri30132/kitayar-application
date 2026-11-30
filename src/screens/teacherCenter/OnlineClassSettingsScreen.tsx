@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   ScrollView,
+  FlatList,
   TouchableOpacity,
   TextInput,
   ActivityIndicator,
@@ -547,37 +548,17 @@ export const OnlineClassSettingsScreen: React.FC = () => {
 
                   {/* Level Filter Tabs for Admin Books */}
                   {subjectGroups.length > 0 && (
-                    <ScrollView
+                    <FlatList
                       horizontal
+                      inverted
+                      data={[{ levelId: 'all', levelName: 'همه مقاطع' }, ...subjectGroups]}
+                      keyExtractor={(grp) => grp.levelId}
                       showsHorizontalScrollIndicator={false}
                       contentContainerStyle={styles.levelFilterScroll}
-                    >
-                      <TouchableOpacity
-                        style={[
-                          styles.levelFilterPill,
-                          {
-                            backgroundColor:
-                              selectedSubjectLevelTab === 'all' ? colors.primary : colors.surfaceVariant,
-                            borderColor:
-                              selectedSubjectLevelTab === 'all' ? colors.primary : colors.border,
-                          },
-                        ]}
-                        onPress={() => setSelectedSubjectLevelTab('all')}
-                      >
-                        <Text
-                          style={[
-                            styles.levelFilterPillText,
-                            { color: selectedSubjectLevelTab === 'all' ? colors.textOnPrimary : colors.text },
-                          ]}
-                        >
-                          همه مقاطع
-                        </Text>
-                      </TouchableOpacity>
-                      {subjectGroups.map((grp) => {
+                      renderItem={({ item: grp }) => {
                         const active = selectedSubjectLevelTab === grp.levelId;
                         return (
                           <TouchableOpacity
-                            key={grp.levelId}
                             style={[
                               styles.levelFilterPill,
                               {
@@ -597,8 +578,8 @@ export const OnlineClassSettingsScreen: React.FC = () => {
                             </Text>
                           </TouchableOpacity>
                         );
-                      })}
-                    </ScrollView>
+                      }}
+                    />
                   )}
 
                   {/* Search Input */}

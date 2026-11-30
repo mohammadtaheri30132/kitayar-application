@@ -8,6 +8,7 @@ import {
   FlatList
 } from 'react-native';
 import { showError, showWarning, showSuccess } from '../../components/feedback';
+import { ChevronRight } from 'lucide-react-native';
 import { api } from '../../api/axiosConfig';
 import { COLORS } from '../../theme/colors';
 
@@ -138,13 +139,13 @@ const EditExamScreen = ({ route, navigation }: any) => {
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Text style={styles.backButtonText}>🔙 انصراف</Text>
+          <ChevronRight size={22} color={COLORS.text} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={styles.headerTitle}>ویرایش سوالات</Text>
           <Text style={styles.headerSubtitle}>{examTitle}</Text>
         </View>
-        <View style={{ width: 60 }} />
+        <View style={{ width: 38 }} />
       </View>
 
       <View style={styles.selectionInfoRow}>
@@ -187,25 +188,25 @@ const EditExamScreen = ({ route, navigation }: any) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, paddingTop: 40, backgroundColor: COLORS.surface, borderBottomWidth: 1, borderBottomColor: COLORS.border, elevation: 2, zIndex: 10 },
+  header: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', padding: 16, paddingTop: 40, backgroundColor: COLORS.surface, borderBottomWidth: 1, borderBottomColor: COLORS.border, zIndex: 10 },
   headerCenter: { alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: 'bold', color: COLORS.text },
   headerSubtitle: { fontSize: 13, color: COLORS.primary, marginTop: 2 },
-  backButton: { padding: 8 },
+  backButton: { width: 38, height: 38, borderRadius: 9999, backgroundColor: '#f1f5f9', justifyContent: 'center', alignItems: 'center' },
   backButtonText: { color: COLORS.textLight, fontSize: 14 },
   selectionInfoRow: { backgroundColor: '#eff6ff', padding: 12, alignItems: 'center', borderBottomWidth: 1, borderBottomColor: '#bfdbfe' },
   selectionInfoText: { fontSize: 14, color: COLORS.text },
   centerBox: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  listContainer: { padding: 20 },
-  questionCard: { backgroundColor: COLORS.surface, borderRadius: 12, padding: 16, marginBottom: 16, borderWidth: 1.5, borderColor: COLORS.border },
+  listContainer: { padding: 16 },
+  questionCard: { backgroundColor: COLORS.surface, borderRadius: 20, padding: 16, marginBottom: 14, borderWidth: 1.5, borderColor: COLORS.border },
   questionCardSelected: { borderColor: COLORS.primary, backgroundColor: '#f8fafc' },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  badgesRow: { flexDirection: 'row' },
+  cardHeader: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  badgesRow: { flexDirection: 'row-reverse' },
   badgeText: { fontSize: 12, color: COLORS.secondary, backgroundColor: '#eff6ff', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
   checkbox: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: COLORS.border, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.surface },
   checkboxSelected: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
   checkmark: { color: COLORS.surface, fontSize: 16, fontWeight: 'bold', marginTop: -2 },
-  questionText: { fontSize: 15, color: COLORS.text, textAlign: 'left', lineHeight: 24 },
+  questionText: { fontSize: 15, color: COLORS.text, textAlign: 'right', lineHeight: 24 },
   footer: { padding: 20, backgroundColor: COLORS.surface, borderTopWidth: 1, borderTopColor: COLORS.border },
   button: { backgroundColor: COLORS.primary, padding: 18, borderRadius: 14, alignItems: 'center' },
   buttonDisabled: { backgroundColor: COLORS.secondary, opacity: 0.7 },

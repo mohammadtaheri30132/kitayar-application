@@ -1246,7 +1246,7 @@ const styles = StyleSheet.create({
   },
   chatTextMessage: {
     fontSize: 14,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     lineHeight: 22,
     textAlign: 'right',
   },
@@ -1262,7 +1262,7 @@ const styles = StyleSheet.create({
   },
   textInput: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     textAlign: 'right',
     padding: 0,
     margin: 0,

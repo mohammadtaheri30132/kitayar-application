@@ -16,6 +16,7 @@ const { FileShareModule, FileSaverModule } = NativeModules;
 
 import { saveToolHistory, getToolHistory, deleteToolHistory } from '../../services/ToolHistoryManager';
 import { COLORS } from '../../theme/colors';
+import { ToolHeader } from '../../components/common/ToolHeader';
 
 const TOOL_ID = 'IMAGE_COMPRESSOR';
 
@@ -294,11 +295,12 @@ const ImageCompressorScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
+      <ToolHeader title="فشرده‌سازی عکس" />
       <FlatList
         data={history}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={renderHeader}
-        contentContainerStyle={{ paddingBottom: 20 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 20 }}
         ListEmptyComponent={<Text style={styles.emptyText}>هنوز فایلی فشرده نشده است.</Text>}
         renderItem={({ item }) => (
           <View style={styles.historyCard}>
@@ -349,12 +351,24 @@ const ImageCompressorScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background, paddingHorizontal: 16 },
+  container: { flex: 1, backgroundColor: COLORS.background },
   headerSection: { paddingTop: 10, paddingBottom: 15 },
   titleRow: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', marginBottom: 20, gap: 10 },
   mainTitle: { fontSize: 22, fontWeight: 'bold', color: '#2c3e50' },
   
-  selectionBox: { backgroundColor: '#fff', borderRadius: 15, padding: 15, elevation: 2, marginBottom: 20 },
+  selectionBox: {
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    padding: 15,
+    elevation: 1,
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    marginBottom: 20,
+  },
   emptyPickBtn: { alignItems: 'center', justifyContent: 'center', paddingVertical: 30, borderStyle: 'dashed', borderWidth: 2, borderColor: '#bdc3c7', borderRadius: 12 },
   emptyPickText: { marginTop: 10, color: '#7f8c8d', fontSize: 16, fontWeight: 'bold' },
   previewHeader: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 },

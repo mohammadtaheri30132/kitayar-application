@@ -6,14 +6,14 @@ import {
   TextInput, 
   TouchableOpacity, 
   ScrollView, 
+  FlatList,
   ActivityIndicator, 
-  I18nManager,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
 import { showError, showWarning, showSuccess, showInfo } from '../../../components/feedback';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronRight, ChevronLeft, Check, Plus, Folder, Tag } from 'lucide-react-native';
+import { ChevronRight, Check, Plus, Folder, Tag } from 'lucide-react-native';
 import { useTheme } from '../../../context/ThemeContext';
 import { communityService, CommunityCategoryItem } from '../../../services/community/communityService';
 
@@ -104,14 +104,14 @@ const NewQuestionScreen = ({ navigation }: any) => {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Header */}
       <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          {I18nManager.isRTL ? <ChevronRight color={colors.text} size={28} /> : <ChevronLeft color={colors.text} size={28} />}
+        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.surfaceVariant }]} onPress={() => navigation.goBack()}>
+          <ChevronRight color={colors.text} size={22} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>طرح پرسش جدید</Text>
-        <View style={{ width: 28 }} />
+        <View style={{ width: 38 }} />
       </View>
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {/* Category Selector */}
         <View style={styles.section}>
@@ -120,14 +120,19 @@ const NewQuestionScreen = ({ navigation }: any) => {
             <Text style={[styles.label, { color: colors.text }]}>دسته‌بندی موضوعی *</Text>
           </View>
           {isLoadingCats ? (
-            <ActivityIndicator size="small" color={colors.primary} style={{ alignSelf: 'flex-start', marginVertical: 8 }} />
+            <ActivityIndicator size="small" color={colors.primary} style={{ alignSelf: 'flex-end', marginVertical: 8 }} />
           ) : (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catChipsContainer}>
-              {categories.map(cat => {
+            <FlatList
+              horizontal
+              inverted
+              data={categories}
+              keyExtractor={(cat) => cat._id}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.catChipsContainer}
+              renderItem={({ item: cat }) => {
                 const isSelected = selectedCategoryId === cat._id;
                 return (
                   <TouchableOpacity
-                    key={cat._id}
                     style={[
                       styles.catChip,
                       {
@@ -142,8 +147,8 @@ const NewQuestionScreen = ({ navigation }: any) => {
                     </Text>
                   </TouchableOpacity>
                 );
-              })}
-            </ScrollView>
+              }}
+            />
           )}
         </View>
 
@@ -239,20 +244,25 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    height: 56,
-    flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse',
+    paddingVertical: 12,
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
     borderBottomWidth: 1,
   },
   backBtn: {
-    padding: 4,
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   headerTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
+    textAlign: 'center',
   },
   content: {
     padding: 16,
@@ -262,7 +272,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   labelRow: {
-    flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     gap: 6,
     marginBottom: 8,
@@ -270,11 +280,10 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
-    textAlign: I18nManager.isRTL ? 'right' : 'left',
+    fontFamily: 'Estedad-FD-Bold',
+    textAlign: 'right',
   },
   catChipsContainer: {
-    flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse',
     gap: 8,
     paddingVertical: 4,
   },
@@ -286,7 +295,7 @@ const styles = StyleSheet.create({
   },
   catChipText: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     fontWeight: '500',
   },
   input: {
@@ -295,8 +304,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 14,
-    fontFamily: 'IRANSansX',
-    textAlign: I18nManager.isRTL ? 'right' : 'left',
+    fontFamily: 'Estedad-FD-Regular',
+    textAlign: 'right',
   },
   inputTextArea: {
     borderWidth: 1,
@@ -304,12 +313,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 14,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     height: 140,
-    textAlign: I18nManager.isRTL ? 'right' : 'left',
+    textAlign: 'right',
   },
   tagInputRow: {
-    flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse',
+    flexDirection: 'row-reverse',
     gap: 8,
     marginBottom: 8,
   },
@@ -320,8 +329,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 13,
-    fontFamily: 'IRANSansX',
-    textAlign: I18nManager.isRTL ? 'right' : 'left',
+    fontFamily: 'Estedad-FD-Regular',
+    textAlign: 'right',
   },
   addTagBtn: {
     width: 44,
@@ -331,7 +340,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   tagsContainer: {
-    flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse',
+    flexDirection: 'row-reverse',
     flexWrap: 'wrap',
     gap: 6,
   },
@@ -343,7 +352,7 @@ const styles = StyleSheet.create({
   },
   tagBadgeText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
   },
   submitBtn: {
@@ -357,7 +366,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 15,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   }
 });
 

@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
   topBarTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#ffffff',
   },
   manualEntryHeaderBtn: {
@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
   },
   noPermissionText: {
     fontSize: 14,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#ffffff',
     marginBottom: 12,
   },
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
   },
   reqPermissionBtnText: {
     fontSize: 12.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#ffffff',
     fontWeight: 'bold',
   },
@@ -490,7 +490,7 @@ const styles = StyleSheet.create({
   },
   guideBadgeText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     color: '#ffffff',
     fontWeight: '600',
   },
@@ -507,7 +507,7 @@ const styles = StyleSheet.create({
   },
   processingText: {
     fontSize: 13.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#ffffff',
     fontWeight: 'bold',
     marginTop: 14,
@@ -543,7 +543,7 @@ const styles = StyleSheet.create({
   },
   galleryButtonText: {
     fontSize: 10.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#ffffff',
     marginTop: 4,
   },
@@ -569,11 +569,11 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 15,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
   modalDesc: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     lineHeight: 18,
     textAlign: 'right',
     marginBottom: 14,
@@ -585,7 +585,7 @@ const styles = StyleSheet.create({
   },
   inputPrefix: {
     fontSize: 12.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     color: '#64748b',
     marginLeft: 8,
@@ -597,7 +597,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     paddingHorizontal: 12,
     fontSize: 14,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     textAlign: 'center',
     letterSpacing: 1.5,
@@ -612,7 +612,7 @@ const styles = StyleSheet.create({
   },
   lookupCodeSubmitBtnText: {
     fontSize: 13.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     color: '#ffffff',
   },
@@ -629,7 +629,7 @@ const styles = StyleSheet.create({
   templateToggleLabel: {
     color: '#94a3b8',
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     marginBottom: 6,
   },
   templateToggleRow: {
@@ -651,7 +651,7 @@ const styles = StyleSheet.create({
   templatePillText: {
     color: '#94a3b8',
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
   templatePillTextActive: {
     color: '#ffffff',

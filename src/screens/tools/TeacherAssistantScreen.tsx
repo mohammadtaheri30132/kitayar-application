@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   View,
   Text,
@@ -19,9 +20,12 @@ import {
 } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { api } from '../../api/axiosConfig';
+import { toPersianNumbers } from '../../utils/date/jalaliHelper';
+import { FONT_FAMILY } from '../../theme/typography';
 import ToolIcon from '../../components/common/ToolIcon';
 import CompressionHubModal from '../../components/tools/CompressionHubModal';
 import ConversionHubModal from '../../components/tools/ConversionHubModal';
+import { eduContentService } from '../../services/eduContentService';
 import {
   teacherAssistantCategories,
   ToolItemDef,
@@ -152,7 +156,7 @@ const POPULAR_ROWS: [PopularToolDef, PopularToolDef][] = [
 const getFullImageUrl = (imagePath?: string | null) => {
   if (!imagePath) return null;
   if (imagePath.startsWith('http')) return imagePath;
-  const baseHost = (api.defaults.baseURL || 'https://class.kitayar.ir/api').replace(/\/api\/?$/, '');
+  const baseHost = (api.defaults.baseURL || 'https://api.kitayar.ir/api').replace(/\/api\/?$/, '');
   return `${baseHost}${imagePath.startsWith('/') ? '' : '/'}${imagePath}`;
 };
 
@@ -432,6 +436,26 @@ export const TeacherAssistantScreen = ({ navigation }: any) => {
   const [compressionModalVisible, setCompressionModalVisible] = useState(false);
   const [conversionModalVisible, setConversionModalVisible] = useState(false);
 
+  // Unread notifications count for header badge
+  const [unreadNotifCount, setUnreadNotifCount] = useState<number>(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      let isMounted = true;
+      api.get('/teacher/notifications')
+        .then((res) => {
+          if (isMounted && res.data?.success && Array.isArray(res.data.data)) {
+            const unread = res.data.data.filter((n: any) => !n.isRead).length;
+            setUnreadNotifCount(unread);
+          }
+        })
+        .catch(() => {});
+      return () => {
+        isMounted = false;
+      };
+    }, [])
+  );
+
   // Frame-0 instant placeholder: switches tab immediately in 0ms, then renders tools on next tick
   useEffect(() => {
     if (g_hasMountedOnce) {
@@ -482,9 +506,15 @@ export const TeacherAssistantScreen = ({ navigation }: any) => {
 
   const fetchFreshCourses = async () => {
     try {
-      const res = await api.get('/teacher/builder/courses');
-      if (res.data?.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
-        const freshCourses = res.data.data;
+      const levels = await eduContentService.getLevels();
+      if (Array.isArray(levels) && levels.length > 0) {
+        const freshCourses: CourseItem[] = levels.map((lv) => ({
+          _id: lv._id,
+          name: lv.name,
+          code: lv.code,
+          order: lv.order,
+          image: lv.image?.url || null,
+        }));
         setCourses(freshCourses);
 
         // Cache in Android SharedPreferences via Kotlin Preloader
@@ -497,10 +527,20 @@ export const TeacherAssistantScreen = ({ navigation }: any) => {
         if (imageUrls.length > 0) {
           TeacherAssistantPreloader?.preloadCourseImages?.(imageUrls);
         }
+        return;
       }
     } catch (err) {
-      console.log('Background course fetch error:', err);
+      console.log('Background level fetch error:', err);
     }
+
+    try {
+      const res = await api.get('/courses');
+      if (res.data?.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
+        const freshCourses = res.data.data;
+        setCourses(freshCourses);
+        TeacherAssistantPreloader?.cacheCourses?.(JSON.stringify(freshCourses));
+      }
+    } catch (_) {}
   };
 
   // Handle tool press
@@ -526,13 +566,11 @@ export const TeacherAssistantScreen = ({ navigation }: any) => {
     [navigation]
   );
 
-  // Handle Course card press
+  // Handle Course card press -> Open EduContentBrowser (identical to Nokita)
   const handleCoursePress = useCallback(
     (course: CourseItem) => {
-      navigation.navigate('MobileQuestionBuilder', {
-        selectedCourse: course,
-        courseId: course._id,
-        courseName: course.name,
+      navigation.navigate('EduContentBrowser', {
+        initialLevelId: course._id,
       });
     },
     [navigation]
@@ -549,13 +587,19 @@ export const TeacherAssistantScreen = ({ navigation }: any) => {
   // Common Header (Without back icon, without center icon, title: دستیار معلم)
   const renderHeader = () => (
     <View style={styles.headerContainer}>
-      {/* Left: Notification Bell with Badge */}
+      {/* Left: Notification Bell with Dynamic Number Badge */}
       <TouchableOpacity
         style={[styles.circleButton, { borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E2E8F0' }]}
         onPress={() => navigation.navigate('NotificationsScreen')}
       >
         <Bell size={20} color={colors.text} />
-        <View style={styles.notificationDot} />
+        {unreadNotifCount > 0 && (
+          <View style={styles.notificationCountBadge}>
+            <Text style={styles.notificationCountText}>
+              {unreadNotifCount > 9 ? '+۹' : toPersianNumbers(unreadNotifCount)}
+            </Text>
+          </View>
+        )}
       </TouchableOpacity>
 
       {/* Center: Title & Subtitle without any icon */}
@@ -848,14 +892,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: 'transparent',
   },
-  notificationDot: {
+  notificationCountBadge: {
     position: 'absolute',
-    top: 9,
-    right: 10,
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: '#EF4444',
+    top: -4,
+    right: -4,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: '#ef4444',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 3,
+    borderWidth: 1.5,
+    borderColor: '#ffffff',
+  },
+  notificationCountText: {
+    color: '#ffffff',
+    fontSize: 9.5,
+    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bold,
+    textAlign: 'center',
   },
   headerCenter: {
     alignItems: 'center',

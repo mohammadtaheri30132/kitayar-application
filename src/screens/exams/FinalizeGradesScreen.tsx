@@ -3,6 +3,7 @@ import {
   View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView, Modal 
 } from 'react-native';
 import { showError, showSuccess } from '../../components/feedback';
+import { ChevronRight } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../../api/axiosConfig';
@@ -89,13 +90,13 @@ const FinalizeGradesScreen = ({ route, navigation }: any) => {
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Text style={styles.backButtonText}>🔙 بازگشت</Text>
+          <ChevronRight size={22} color={COLORS.text} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={styles.headerTitle}>ثبت نهایی نمرات در دفتر کلاسی</Text>
           <Text style={styles.headerSubtitle}>{examTitle}</Text>
         </View>
-        <View style={{ width: 60 }} />
+        <View style={{ width: 38 }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContainer}>
@@ -231,26 +232,26 @@ const FinalizeGradesScreen = ({ route, navigation }: any) => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
   centerBox: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, paddingTop: 40, backgroundColor: COLORS.surface, elevation: 2 },
+  header: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', padding: 16, paddingTop: 40, backgroundColor: COLORS.surface, borderBottomWidth: 1, borderBottomColor: COLORS.border },
   headerCenter: { alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: 'bold', color: COLORS.primary },
   headerSubtitle: { fontSize: 13, color: COLORS.textLight, marginTop: 2 },
-  backButton: { padding: 8 },
+  backButton: { width: 38, height: 38, borderRadius: 9999, backgroundColor: '#f1f5f9', justifyContent: 'center', alignItems: 'center' },
   backButtonText: { color: COLORS.textLight, fontSize: 14 },
   
-  scrollContainer: { padding: 20, paddingBottom: 100 },
-  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#166534', textAlign: 'left', marginBottom: 8 },
-  descText: { fontSize: 13, color: COLORS.textLight, textAlign: 'left', marginBottom: 16 },
+  scrollContainer: { padding: 16, paddingBottom: 100 },
+  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#166534', textAlign: 'right', marginBottom: 8 },
+  descText: { fontSize: 13, color: COLORS.textLight, textAlign: 'right', marginBottom: 16 },
   emptyText: { textAlign: 'center', color: COLORS.textLight, marginVertical: 10 },
   divider: { height: 1, backgroundColor: COLORS.border, marginVertical: 24 },
   
-  matchedCard: { backgroundColor: '#dcfce7', padding: 16, borderRadius: 12, marginBottom: 10, borderWidth: 1, borderColor: '#bbf7d0', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  matchedCard: { backgroundColor: '#dcfce7', padding: 16, borderRadius: 16, marginBottom: 10, borderWidth: 1, borderColor: '#bbf7d0', flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center' },
   nameText: { fontSize: 15, fontWeight: 'bold', color: COLORS.text },
   phoneText: { fontSize: 13, color: COLORS.textLight, marginTop: 4 },
   scoreText: { fontSize: 14, fontWeight: 'bold', color: '#166534' },
   
-  unmatchedCard: { backgroundColor: '#fee2e2', padding: 16, borderRadius: 12, marginBottom: 12, borderWidth: 1, borderColor: '#fecaca' },
-  unmatchedHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  unmatchedCard: { backgroundColor: '#fee2e2', padding: 16, borderRadius: 16, marginBottom: 12, borderWidth: 1, borderColor: '#fecaca' },
+  unmatchedHeader: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   actionSelector: { backgroundColor: '#fff', padding: 12, borderRadius: 8, alignItems: 'center', borderWidth: 1, borderColor: '#f87171' },
   actionSelectorText: { color: '#b91c1c', fontWeight: 'bold', fontSize: 13 },
   
@@ -260,11 +261,11 @@ const styles = StyleSheet.create({
 
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   modalContent: { backgroundColor: COLORS.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 24 },
-  modalTitle: { fontSize: 18, fontWeight: 'bold', color: COLORS.text, marginBottom: 20, textAlign: 'left' },
+  modalTitle: { fontSize: 18, fontWeight: 'bold', color: COLORS.text, marginBottom: 20, textAlign: 'right' },
   modalOptionBtn: { backgroundColor: '#eff6ff', padding: 16, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: '#bfdbfe' },
   modalOptionText: { color: '#1d4ed8', fontWeight: 'bold', fontSize: 14 },
   modalDivider: { height: 1, backgroundColor: COLORS.border, marginVertical: 20 },
-  modalSubtitle: { fontSize: 14, color: COLORS.text, textAlign: 'left', marginBottom: 12, fontWeight: 'bold' },
+  modalSubtitle: { fontSize: 14, color: COLORS.text, textAlign: 'right', marginBottom: 12, fontWeight: 'bold' },
   memberSelectBtn: { padding: 16, borderBottomWidth: 1, borderBottomColor: COLORS.border, alignItems: 'center' },
   memberSelectText: { fontSize: 16, color: COLORS.text },
   modalCancelBtn: { marginTop: 20, padding: 16, alignItems: 'center', backgroundColor: '#f1f5f9', borderRadius: 12 },

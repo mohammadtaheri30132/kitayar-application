@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  FlatList,
   TextInput,
   ActivityIndicator,
   Switch,
@@ -201,16 +202,16 @@ const CreateHomeworkScreen = ({ route, navigation }: any) => {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Header */}
       <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()} activeOpacity={0.7}>
-          <ChevronRight color={colors.text} size={26} />
+        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.surfaceVariant }]} onPress={() => navigation.goBack()} activeOpacity={0.7}>
+          <ChevronRight color={colors.text} size={22} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>
           {isEdit ? 'ویرایش تکلیف' : 'تعریف تکلیف جدید'}
         </Text>
-        <View style={{ width: 28 }} />
+        <View style={{ width: 38 }} />
       </View>
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {/* ۱. عنوان تکلیف */}
         <Text style={[styles.label, { color: colors.text }]}>عنوان تکلیف *</Text>
@@ -238,12 +239,17 @@ const CreateHomeworkScreen = ({ route, navigation }: any) => {
           {classes.length > 0 && (
             <View style={{ flex: 1.2, marginRight: 10 }}>
               <Text style={[styles.label, { color: colors.text }]}>کلاس</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.classChipsRow}>
-                {classes.map(c => {
+              <FlatList
+                horizontal
+                inverted
+                data={classes}
+                keyExtractor={(c) => c._id}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.classChipsRow}
+                renderItem={({ item: c }) => {
                   const isSelected = classId === c._id;
                   return (
                     <TouchableOpacity
-                      key={c._id}
                       style={[
                         styles.classChip,
                         {
@@ -262,8 +268,8 @@ const CreateHomeworkScreen = ({ route, navigation }: any) => {
                       </Text>
                     </TouchableOpacity>
                   );
-                })}
-              </ScrollView>
+                }}
+              />
             </View>
           )}
         </View>
@@ -448,15 +454,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 12,
     borderBottomWidth: 1,
   },
-  backBtn: { padding: 4 },
-  headerTitle: { fontSize: 17, fontWeight: 'bold', fontFamily: 'IRANSansX' },
+  backBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  headerTitle: { fontSize: 17, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold', textAlign: 'center' },
   content: { padding: 16, paddingBottom: 100 },
   label: {
     fontSize: 13.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     textAlign: 'right',
     marginTop: 10,
@@ -464,20 +476,20 @@ const styles = StyleSheet.create({
   },
   subLabel: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     textAlign: 'right',
     marginBottom: 6,
   },
   hintText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
   input: {
     height: 48,
     borderRadius: 10,
     borderWidth: 1,
     paddingHorizontal: 14,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 13.5,
     textAlign: 'right',
     marginBottom: 8,
@@ -488,7 +500,6 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   classChipsRow: {
-    flexDirection: 'row-reverse',
     gap: 6,
     paddingVertical: 4,
   },
@@ -500,7 +511,7 @@ const styles = StyleSheet.create({
   },
   classChipText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     fontWeight: '600',
   },
   cardBox: {
@@ -521,7 +532,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     textAlign: 'right',
   },
   nextSessionInfoBox: {
@@ -540,7 +551,7 @@ const styles = StyleSheet.create({
   },
   nextSessionDateText: {
     fontSize: 12.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     color: '#0369a1',
     fontWeight: '600',
   },
@@ -554,7 +565,7 @@ const styles = StyleSheet.create({
   },
   remainingBadgeText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#0369a1',
     fontWeight: '700',
   },
@@ -568,7 +579,7 @@ const styles = StyleSheet.create({
   todoItemText: {
     flex: 1,
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     textAlign: 'right',
   },
   deleteItemBtn: {
@@ -586,7 +597,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     paddingHorizontal: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 12.5,
     textAlign: 'right',
   },
@@ -613,7 +624,7 @@ const styles = StyleSheet.create({
   },
   targetTabText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     fontWeight: '600',
   },
   studentsListWrapper: {
@@ -628,12 +639,12 @@ const styles = StyleSheet.create({
   },
   studentSelectName: {
     fontSize: 12.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     fontWeight: '600',
   },
   studentPhoneText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
   saveBtn: {
     flexDirection: 'row-reverse',
@@ -647,7 +658,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 15,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
 });
 

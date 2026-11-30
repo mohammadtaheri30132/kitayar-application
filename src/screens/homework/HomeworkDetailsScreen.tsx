@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  FlatList,
   ActivityIndicator,
   TextInput,
   RefreshControl,
@@ -330,12 +331,12 @@ const HomeworkDetailsScreen = ({ route, navigation }: any) => {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Header */}
       <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()} activeOpacity={0.7}>
-          <ChevronRight color={colors.text} size={26} />
+        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.surfaceVariant }]} onPress={() => navigation.goBack()} activeOpacity={0.7}>
+          <ChevronRight color={colors.text} size={22} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>جزئیات و بررسی تکلیف</Text>
         <TouchableOpacity
-          style={styles.editBtn}
+          style={[styles.editBtn, { backgroundColor: colors.primaryLight || '#eff6ff' }]}
           onPress={() => navigation.navigate('CreateHomeworkScreen', { homework })}
           activeOpacity={0.7}
         >
@@ -838,18 +839,19 @@ const HomeworkDetailsScreen = ({ route, navigation }: any) => {
                       </Text>
                     </View>
 
-                    <ScrollView
+                    <FlatList
                       horizontal
+                      inverted
+                      data={selectedSubmission.images}
+                      keyExtractor={(_, idx) => `sub-img-${idx}`}
                       showsHorizontalScrollIndicator={false}
                       contentContainerStyle={styles.imagesScrollRow}
-                    >
-                      {selectedSubmission.images.map((imgUri, idx) => {
+                      renderItem={({ item: imgUri }) => {
                         const fullUri = imgUri.startsWith('http')
                           ? imgUri
                           : `${serverBaseUrl}${imgUri}`;
                         return (
                           <TouchableOpacity
-                            key={idx}
                             style={styles.imageThumbnailWrapper}
                             onPress={() => setPreviewZoomImage(fullUri)}
                             activeOpacity={0.8}
@@ -860,8 +862,8 @@ const HomeworkDetailsScreen = ({ route, navigation }: any) => {
                             </View>
                           </TouchableOpacity>
                         );
-                      })}
-                    </ScrollView>
+                      }}
+                    />
                   </View>
                 ) : null}
 
@@ -1035,12 +1037,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 12,
     borderBottomWidth: 1,
   },
-  backBtn: { padding: 4 },
-  headerTitle: { fontSize: 17, fontWeight: 'bold', fontFamily: 'IRANSansX' },
-  editBtn: { padding: 4 },
+  backBtn: { width: 38, height: 38, borderRadius: 9999, justifyContent: 'center', alignItems: 'center' },
+  headerTitle: { fontSize: 17, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold', textAlign: 'center' },
+  editBtn: { width: 38, height: 38, borderRadius: 9999, justifyContent: 'center', alignItems: 'center' },
   content: { padding: 16, paddingBottom: 60 },
   infoCard: {
     borderRadius: 14,
@@ -1060,7 +1062,7 @@ const styles = StyleSheet.create({
   },
   subjectText: {
     fontSize: 12.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
   },
   remainingBadge: {
@@ -1072,19 +1074,19 @@ const styles = StyleSheet.create({
   },
   remainingBadgeText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
   },
   mainTitle: {
     fontSize: 16.5,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     textAlign: 'right',
     marginBottom: 6,
   },
   description: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     lineHeight: 20,
     textAlign: 'right',
     marginBottom: 10,
@@ -1096,7 +1098,7 @@ const styles = StyleSheet.create({
   },
   metaText: {
     fontSize: 11.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
   dotDivider: {
     marginHorizontal: 8,
@@ -1116,7 +1118,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 13.5,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
   itemRow: {
     flexDirection: 'row-reverse',
@@ -1132,7 +1134,7 @@ const styles = StyleSheet.create({
   },
   itemText: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     flex: 1,
     textAlign: 'right',
   },
@@ -1143,7 +1145,7 @@ const styles = StyleSheet.create({
   sectionHeaderTitle: {
     fontSize: 14.5,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     textAlign: 'right',
     marginBottom: 8,
   },
@@ -1160,7 +1162,7 @@ const styles = StyleSheet.create({
   },
   statPillText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     fontWeight: '600',
   },
   studentSearchInput: {
@@ -1168,7 +1170,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     paddingHorizontal: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 12.5,
     textAlign: 'right',
     marginBottom: 10,
@@ -1191,18 +1193,18 @@ const styles = StyleSheet.create({
   },
   studentIndex: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     marginLeft: 4,
   },
   studentName: {
     fontSize: 13.5,
     fontWeight: '700',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     marginLeft: 6,
   },
   studentPhone: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
   currentStatusBadge: {
     paddingHorizontal: 8,
@@ -1211,7 +1213,7 @@ const styles = StyleSheet.create({
   },
   currentStatusBadgeText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
   },
   attachmentsOverviewRow: {
@@ -1225,7 +1227,7 @@ const styles = StyleSheet.create({
   },
   attachmentsOverviewLabel: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#64748b',
     marginLeft: 6,
   },
@@ -1246,7 +1248,7 @@ const styles = StyleSheet.create({
   },
   miniAttachmentText: {
     fontSize: 10,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#334155',
   },
   previousReviewBox: {
@@ -1265,7 +1267,7 @@ const styles = StyleSheet.create({
   },
   previousReviewTitle: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#0369a1',
   },
@@ -1279,18 +1281,18 @@ const styles = StyleSheet.create({
   },
   previousScoreText: {
     fontSize: 10.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#166534',
   },
   gradebookActivityText: {
     fontSize: 9.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#059669',
   },
   previousReviewFeedbackText: {
     fontSize: 11.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#334155',
     lineHeight: 18,
     textAlign: 'right',
@@ -1312,7 +1314,7 @@ const styles = StyleSheet.create({
   },
   openReviewBtnText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
   },
   statusButtonsRow: {
@@ -1344,7 +1346,7 @@ const styles = StyleSheet.create({
   },
   statusBtnText: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     fontWeight: '600',
   },
   emptySubmissionsBox: {
@@ -1353,7 +1355,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
   },
 
   // Modal Styles
@@ -1388,12 +1390,12 @@ const styles = StyleSheet.create({
   modalStudentName: {
     fontSize: 15,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     textAlign: 'right',
   },
   modalStudentPhone: {
     fontSize: 11.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     textAlign: 'right',
   },
   modalCloseBtn: {
@@ -1417,7 +1419,7 @@ const styles = StyleSheet.create({
   },
   submissionTimeText: {
     fontSize: 11.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#6d28d9',
   },
   reviewSectionBox: {
@@ -1426,7 +1428,7 @@ const styles = StyleSheet.create({
   reviewSectionTitle: {
     fontSize: 13.5,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     textAlign: 'right',
     marginBottom: 8,
   },
@@ -1446,12 +1448,12 @@ const styles = StyleSheet.create({
   responseSubheaderTitle: {
     fontSize: 12,
     fontWeight: '700',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     color: '#475569',
   },
   studentResponseText: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     lineHeight: 22,
     textAlign: 'right',
   },
@@ -1493,7 +1495,7 @@ const styles = StyleSheet.create({
   },
   voiceTimeText: {
     fontSize: 10,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#64748b',
   },
   imagesScrollRow: {
@@ -1533,14 +1535,14 @@ const styles = StyleSheet.create({
   },
   noSubmissionText: {
     fontSize: 12.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#64748b',
     textAlign: 'center',
     marginBottom: 4,
   },
   noSubmissionSubtext: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#94a3b8',
     textAlign: 'center',
   },
@@ -1557,11 +1559,11 @@ const styles = StyleSheet.create({
   evaluationHeaderTitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
   inputLabel: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
     fontWeight: '600',
     textAlign: 'right',
     marginBottom: 6,
@@ -1570,7 +1572,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     padding: 10,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 12.5,
     textAlign: 'right',
     minHeight: 70,
@@ -1587,7 +1589,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     paddingHorizontal: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 13,
     textAlign: 'center',
   },
@@ -1608,13 +1610,13 @@ const styles = StyleSheet.create({
   },
   gradebookToggleTitle: {
     fontSize: 11.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     textAlign: 'right',
   },
   gradebookToggleDesc: {
     fontSize: 9.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     color: '#64748b',
     textAlign: 'right',
     marginTop: 2,
@@ -1635,7 +1637,7 @@ const styles = StyleSheet.create({
   },
   approveNormalBtnText: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#15803d',
   },
@@ -1649,7 +1651,7 @@ const styles = StyleSheet.create({
   },
   gradeAndFeedbackBtnText: {
     fontSize: 13.5,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     color: '#ffffff',
   },
@@ -1665,7 +1667,7 @@ const styles = StyleSheet.create({
   },
   rejectNeedsFixBtnText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: '700',
     color: '#b91c1c',
   },

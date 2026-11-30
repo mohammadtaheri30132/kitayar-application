@@ -11,7 +11,6 @@ import {
   TextInput,
   Linking,
   Image,
-  Alert,
   Clipboard,
   Share,
   Platform,
@@ -20,7 +19,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { useTheme } from '../../context/ThemeContext';
 import { api } from '../../api/axiosConfig';
-import { showSuccess, showError, showWarning } from '../../components/feedback';
+import { showSuccess, showError, showWarning, showConfirm } from '../../components/feedback';
 import { FONT_FAMILY } from '../../theme/typography';
 import { formatPersianDate, toPersianDigits } from '../../utils/persianDate';
 import {
@@ -195,31 +194,27 @@ export const OnlineClassesScreen: React.FC = () => {
   };
 
   const handleCompleteClass = (id: string, topic: string) => {
-    Alert.alert(
-      'پایان کلاس و تسویه حساب',
-      `آیا از پایان یافتن کلاس «${topic}» اطمینان دارید؟ با تایید، درآمد کلاس به کیف پول شما واریز خواهد شد.`,
-      [
-        { text: 'انصراف', style: 'cancel' },
-        {
-          text: 'بله، پایان کلاس',
-          onPress: async () => {
-            try {
-              setProcessingId(id);
-              const res = await api.post(`/teacher/center/class-requests/${id}/complete`);
-              if (res.data?.success) {
-                showSuccess('کلاس پایان یافت و درآمد به کیف پول شما اضافه شد.');
-                fetchBookings();
-                setActiveTab('history');
-              }
-            } catch (err: any) {
-              showError(err.response?.data?.message || 'خطا در پایان کلاس');
-            } finally {
-              setProcessingId(null);
-            }
-          },
-        },
-      ]
-    );
+    showConfirm({
+      title: 'پایان کلاس و تسویه حساب',
+      message: `آیا از پایان یافتن کلاس «${topic}» اطمینان دارید؟ با تایید، درآمد کلاس به کیف پول شما واریز خواهد شد.`,
+      confirmText: 'بله، پایان کلاس',
+      cancelText: 'انصراف',
+      onConfirm: async () => {
+        try {
+          setProcessingId(id);
+          const res = await api.post(`/teacher/center/class-requests/${id}/complete`);
+          if (res.data?.success) {
+            showSuccess('کلاس پایان یافت و درآمد به کیف پول شما اضافه شد.');
+            fetchBookings();
+            setActiveTab('history');
+          }
+        } catch (err: any) {
+          showError(err.response?.data?.message || 'خطا در پایان کلاس');
+        } finally {
+          setProcessingId(null);
+        }
+      },
+    });
   };
 
   const handleJoinClass = (item: any) => {
@@ -268,6 +263,7 @@ export const OnlineClassesScreen: React.FC = () => {
       const res = await api.post(`/classroom/rooms/${bookingId}/token`, {
         clientPlatform: Platform.OS,
         linkOnly: true,
+        requestedRole: 'teacher',
       });
       const url = res.data?.data?.webJoinUrl || res.data?.data?.directUrl;
       if (url) {
@@ -344,7 +340,13 @@ export const OnlineClassesScreen: React.FC = () => {
         return (
           <View style={[styles.statusBadge, { backgroundColor: colors.infoBackground, borderColor: colors.border }]}>
             <ShieldCheck size={12} color={colors.info} />
-            <Text style={[styles.statusBadgeText, { color: colors.info }]}>برگزار شد و تسویه شد</Text>
+            <Text style={[styles.statusBadgeText, { color: colors.info }]}>
+              {item?.settlementStatus === 'approved' || item?.settlementStatus === 'paid'
+                ? 'پایان یافته • تسویه شده'
+                : item?.settlementStatus === 'pending_admin_approval' || item?.settlementStatus === 'under_review'
+                ? 'پایان یافته • در انتظار تسویه'
+                : 'پایان یافته'}
+            </Text>
           </View>
         );
       case 'cancelled':
@@ -512,7 +514,8 @@ export const OnlineClassesScreen: React.FC = () => {
                 ? `${toPersianDigits(item.invitedStudents?.length || item.members?.length || 0)} دانش‌آموز دعوت‌شده`
                 : item.studentId?.fullName || 'دانش‌آموز';
               const capacity = item.capacity || 1;
-              const canJoin = ['confirmed', 'in_progress'].includes(item.status);
+              const canJoin =
+                ['confirmed', 'in_progress'].includes(item.status) && item.canJoinLive !== false;
 
               return (
                 <View
@@ -766,7 +769,9 @@ export const OnlineClassesScreen: React.FC = () => {
                     >
                       <MessageSquare size={16} color={colors.info} style={{ marginStart: 8 }} />
                       <Text style={[styles.chatWithStudentBtnText, { color: colors.info }]}>
-                        ارتباط با دانش‌آموز (تا ۲۴ ساعت پس از پایان)
+                        {item.isChatActive === false
+                          ? 'مشاهده تاریخچه گفتگو (بسته شده)'
+                          : 'ارتباط با دانش‌آموز (تا ۲۴ ساعت پس از پایان)'}
                       </Text>
                     </TouchableOpacity>
                   )}

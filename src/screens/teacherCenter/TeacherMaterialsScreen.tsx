@@ -172,7 +172,7 @@ export const TeacherMaterialsScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { padding: 4 },
-  headerTitle: { fontSize: 16, fontFamily: 'Estedad-FD-Bold' },
+  headerTitle: { fontSize: 16, fontFamily: 'Estedad-FD-Bold', textAlign: 'center' },
   addBtn: {
     width: 34,
     height: 34,

@@ -276,7 +276,7 @@ const ExamDashboardScreen = ({ route, navigation }: any) => {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         {/* Header with Safe Area Insets */}
         <View style={[
@@ -284,11 +284,11 @@ const ExamDashboardScreen = ({ route, navigation }: any) => {
           { 
             backgroundColor: colors.surface, 
             borderBottomColor: colors.border,
-            paddingTop: Math.max(insets.top, 12) + 8
+            paddingTop: Math.max(insets.top, 14)
           }
         ]}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            <ArrowRight size={22} color={colors.text} />
+          <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.backButton, { backgroundColor: colors.surfaceVariant }]}>
+            <ArrowRight size={20} color={colors.text} />
           </TouchableOpacity>
 
           <View style={styles.headerCenter}>
@@ -296,8 +296,8 @@ const ExamDashboardScreen = ({ route, navigation }: any) => {
             <Text style={[styles.headerSubtitle, { color: colors.primary }]}>مدیریت و وضعیت آزمون</Text>
           </View>
 
-          <TouchableOpacity style={styles.deleteButton} onPress={handleDeleteExam}>
-            <Trash2 size={20} color="#ef4444" />
+          <TouchableOpacity style={[styles.deleteButton, { backgroundColor: '#fef2f2' }]} onPress={handleDeleteExam}>
+            <Trash2 size={18} color="#ef4444" />
           </TouchableOpacity>
         </View>
 
@@ -369,64 +369,28 @@ const ExamDashboardScreen = ({ route, navigation }: any) => {
           )}
         </View>
 
-        {/* Horizontal Scrollable Tabs - Never Truncates Text */}
-        <View style={[styles.tabsWrapper, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-          <ScrollView 
-            horizontal 
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.tabsScrollContent}
-          >
-            <TouchableOpacity 
-              style={[
-                styles.tabItem, 
-                activeTab === 'participants' && [styles.activeTabItem, { borderBottomColor: colors.primary }]
-              ]} 
-              onPress={() => setActiveTab('participants')}
-            >
-              <Users size={16} color={activeTab === 'participants' ? colors.primary : colors.textLight} />
-              <Text style={[
-                styles.tabText, 
-                { color: activeTab === 'participants' ? colors.primary : colors.textLight },
-                activeTab === 'participants' && styles.activeTabText
-              ]}>
-                شرکت‌کنندگان ({participants.length})
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity 
-              style={[
-                styles.tabItem, 
-                activeTab === 'questions' && [styles.activeTabItem, { borderBottomColor: colors.primary }]
-              ]} 
-              onPress={() => setActiveTab('questions')}
-            >
-              <FileText size={16} color={activeTab === 'questions' ? colors.primary : colors.textLight} />
-              <Text style={[
-                styles.tabText, 
-                { color: activeTab === 'questions' ? colors.primary : colors.textLight },
-                activeTab === 'questions' && styles.activeTabText
-              ]}>
-                سوالات ({examQuestions.length})
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity 
-              style={[
-                styles.tabItem, 
-                activeTab === 'settings' && [styles.activeTabItem, { borderBottomColor: colors.primary }]
-              ]} 
-              onPress={() => setActiveTab('settings')}
-            >
-              <Settings size={16} color={activeTab === 'settings' ? colors.primary : colors.textLight} />
-              <Text style={[
-                styles.tabText, 
-                { color: activeTab === 'settings' ? colors.primary : colors.textLight },
-                activeTab === 'settings' && styles.activeTabText
-              ]}>
-                تنظیمات آزمون
-              </Text>
-            </TouchableOpacity>
-          </ScrollView>
+        {/* Segmented Pill Tabs */}
+        <View style={[styles.tabsWrapper, { backgroundColor: colors.surfaceVariant }]}>
+          {[
+            { id: 'participants', label: `شرکت‌کنندگان (${participants.length})`, Icon: Users },
+            { id: 'questions', label: `سوالات (${examQuestions.length})`, Icon: FileText },
+            { id: 'settings', label: 'تنظیمات آزمون', Icon: Settings },
+          ].map(({ id, label, Icon }) => {
+            const isActive = activeTab === id;
+            return (
+              <TouchableOpacity
+                key={id}
+                style={[styles.tabItem, isActive && { backgroundColor: colors.primary }]}
+                onPress={() => setActiveTab(id as any)}
+                activeOpacity={0.8}
+              >
+                <Icon size={15} color={isActive ? '#ffffff' : colors.textLight} />
+                <Text style={[styles.tabText, { color: isActive ? '#ffffff' : colors.textLight }, isActive && styles.activeTabText]}>
+                  {label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
         {/* Tab Content */}
@@ -586,7 +550,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16, 
     paddingBottom: 14, 
     borderBottomWidth: 1, 
-    elevation: 2, 
     zIndex: 10 
   },
   headerCenter: { 
@@ -604,23 +567,31 @@ const styles = StyleSheet.create({
     textAlign: 'center' 
   },
   backButton: { 
-    padding: 8 
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   deleteButton: { 
-    padding: 8 
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
   shareCard: {
     margin: 14,
     marginBottom: 8,
-    borderRadius: 16,
+    borderRadius: 20,
     borderWidth: 1,
     padding: 14,
-    elevation: 2,
-    shadowColor: '#000',
+    elevation: 1,
+    shadowColor: '#0f172a',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
   },
   shareCardHeader: {
     flexDirection: 'row-reverse',
@@ -732,24 +703,25 @@ const styles = StyleSheet.create({
   },
 
   tabsWrapper: {
-    borderBottomWidth: 1,
-  },
-  tabsScrollContent: {
     flexDirection: 'row-reverse',
-    paddingHorizontal: 12,
+    marginHorizontal: 14,
+    marginBottom: 8,
+    borderRadius: 9999,
+    padding: 4,
+    gap: 4,
   },
   tabItem: {
+    flex: 1,
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    gap: 6,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderBottomWidth: 2.5,
-    borderBottomColor: 'transparent',
+    justifyContent: 'center',
+    gap: 5,
+    paddingVertical: 9,
+    paddingHorizontal: 8,
+    borderRadius: 9999,
   },
-  activeTabItem: {},
   tabText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '600',
   },
   activeTabText: {

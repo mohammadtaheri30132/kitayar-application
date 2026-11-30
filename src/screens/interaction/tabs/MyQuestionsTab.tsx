@@ -200,12 +200,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   headerBannerTitle: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 13,
     fontWeight: 'bold',
   },
   headerBannerCount: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 15,
     fontWeight: '900',
   },
@@ -217,12 +217,12 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 14,
   },
   errorText: {
     marginTop: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     fontSize: 14,
     textAlign: 'center',
   },
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   },
   retryBtnText: {
     color: '#ffffff',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     fontSize: 13,
   },
@@ -253,14 +253,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   emptyTitle: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 17,
     fontWeight: 'bold',
     marginBottom: 8,
     textAlign: 'center',
   },
   emptySubtitle: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontSize: 13,
     textAlign: 'center',
     lineHeight: 22,
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
   },
   createBtnText: {
     color: '#ffffff',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
     fontSize: 14,
   },

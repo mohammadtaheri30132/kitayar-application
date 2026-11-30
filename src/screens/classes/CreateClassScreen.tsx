@@ -8,15 +8,19 @@ import {
   ActivityIndicator, 
   KeyboardAvoidingView,
   Platform,
-  ScrollView
+  ScrollView,
+  FlatList
 } from 'react-native';
 import { showWarning, showSuccess, showError } from '../../components/feedback';
 import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ChevronRight } from 'lucide-react-native';
 import { api } from '../../api/axiosConfig';
 import { COLORS } from '../../theme/colors';
 import { getTodayJalali } from '../../utils/date/jalaliHelper';
 
 const CreateClassScreen = ({ navigation }: any) => {
+  const insets = useSafeAreaInsets();
   const [className, setClassName] = useState('');
   const [selectedCourse, setSelectedCourse] = useState<string | null>(null);
   const [selectedField, setSelectedField] = useState<string | null>(null);
@@ -141,16 +145,17 @@ const CreateClassScreen = ({ navigation }: any) => {
   };
 
   const renderSelector = (items: any[], selectedId: string | null, onSelect: (id: string) => void) => (
-    <ScrollView 
-      horizontal 
+    <FlatList 
+      horizontal
+      inverted
+      data={items}
+      keyExtractor={(item) => item._id}
       showsHorizontalScrollIndicator={false} 
       contentContainerStyle={styles.chipContainer}
-    >
-      {items.map((item) => {
+      renderItem={({ item }) => {
         const isSelected = item._id === selectedId;
         return (
           <TouchableOpacity
-            key={item._id}
             activeOpacity={0.7}
             style={[styles.chip, isSelected && styles.chipSelected]}
             onPress={() => onSelect(item._id)}
@@ -160,29 +165,29 @@ const CreateClassScreen = ({ navigation }: any) => {
             </Text>
           </TouchableOpacity>
         );
-      })}
-    </ScrollView>
+      }}
+    />
   );
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={styles.header}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 14) }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Text style={styles.backButtonText}>🔙 بازگشت</Text>
+          <ChevronRight size={22} color={COLORS.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>ایجاد کلاس جدید</Text>
-        <View style={{ width: 60 }} />
+        <View style={{ width: 38 }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContainer} keyboardShouldPersistTaps="handled">
         <View style={styles.formContainer}>
           
           <View style={styles.inputGroup}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <View style={{ flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <Text style={[styles.label, { marginBottom: 0 }]}>مدرسه <Text style={{ color: COLORS.error }}>*</Text></Text>
               <TouchableOpacity onPress={() => navigation.navigate('CreateSchoolScreen')}>
                 <Text style={{ color: COLORS.primary, fontSize: 13, fontWeight: 'bold' }}>+ ایجاد مدرسه جدید</Text>
               </TouchableOpacity>
-              <Text style={styles.label}>مدرسه <Text style={{ color: COLORS.error }}>*</Text></Text>
             </View>
             
             {dbSchools.length === 0 ? (
@@ -193,16 +198,17 @@ const CreateClassScreen = ({ navigation }: any) => {
                 <Text style={styles.emptySchoolText}>مدرسه‌ای یافت نشد. برای ایجاد کلیک کنید.</Text>
               </TouchableOpacity>
             ) : (
-              <ScrollView 
-                horizontal 
+              <FlatList 
+                horizontal
+                inverted
+                data={dbSchools}
+                keyExtractor={(item) => item._id}
                 showsHorizontalScrollIndicator={false} 
                 contentContainerStyle={styles.chipContainer}
-              >
-                {dbSchools.map((item) => {
+                renderItem={({ item }) => {
                   const isSelected = item._id === selectedSchool;
                   return (
                     <TouchableOpacity
-                      key={item._id}
                       activeOpacity={0.7}
                       style={[
                         styles.chip, 
@@ -215,8 +221,8 @@ const CreateClassScreen = ({ navigation }: any) => {
                       </Text>
                     </TouchableOpacity>
                   );
-                })}
-              </ScrollView>
+                }}
+              />
             )}
           </View>
 
@@ -288,24 +294,41 @@ const CreateClassScreen = ({ navigation }: any) => {
 
 const styles = StyleSheet.create({
   header: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 20,
-    paddingTop: 40,
+    paddingHorizontal: 16,
+    paddingBottom: 14,
     backgroundColor: COLORS.surface,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
   },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', color: COLORS.text },
-  backButton: { padding: 8 },
-  backButtonText: { color: COLORS.textLight, fontSize: 14 },
+  headerTitle: { fontSize: 18, fontWeight: 'bold', color: COLORS.text, textAlign: 'center' },
+  backButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    backgroundColor: '#f1f5f9',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   
-  scrollContainer: { flexGrow: 1, backgroundColor: COLORS.background, padding: 20, paddingBottom: 80 },
-  formContainer: { backgroundColor: COLORS.surface, borderRadius: 20, padding: 20, elevation: 2 },
+  scrollContainer: { flexGrow: 1, backgroundColor: COLORS.background, padding: 16, paddingBottom: 80 },
+  formContainer: {
+    backgroundColor: COLORS.surface,
+    borderRadius: 20,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    elevation: 1,
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+  },
   
   inputGroup: { marginBottom: 24 },
-  label: { fontSize: 15, color: COLORS.text, marginBottom: 12, textAlign: 'left', fontWeight: 'bold' },
+  label: { fontSize: 15, color: COLORS.text, marginBottom: 12, textAlign: 'right', fontWeight: 'bold' },
   input: {
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -314,10 +337,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: COLORS.text,
     backgroundColor: '#f8fafc',
+    textAlign: 'right',
   },
   
   chipContainer: {
-    flexDirection: 'row',
     paddingVertical: 4,
   },
   chip: {

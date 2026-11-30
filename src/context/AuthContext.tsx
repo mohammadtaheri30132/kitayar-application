@@ -1,5 +1,14 @@
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
-import { getToken, saveToken, removeToken } from '../utils/storage';
+import {
+  getToken,
+  saveToken,
+  removeToken,
+  saveNeedsScheduleSetup,
+  getCachedNeedsScheduleSetup,
+} from '../utils/storage';
+import { api, getServerConfig } from '../api/axiosConfig';
+import { apiCache } from '../api/apiCache';
+import { NotificationService } from '../services/notificationService';
 
 // تعریف ساختار داده‌های کانتکست
 interface AuthContextType {
@@ -37,11 +46,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // بررسی وضعیت برنامه هفتگی معلم
   const checkScheduleStatus = async (): Promise<boolean> => {
     try {
-      const { api } = require('../api/axiosConfig');
       const schedRes = await api.get('/teacher/schedule');
       if (schedRes.data?.success && Array.isArray(schedRes.data.data)) {
         const needs = schedRes.data.data.length === 0;
         setNeedsScheduleSetup(needs);
+        saveNeedsScheduleSetup(needs);
         return needs;
       }
     } catch (e) {
@@ -50,44 +59,44 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return false;
   };
 
-  // بررسی توکن هنگام باز شدن اپلیکیشن
+  // ورود سریع بدون مسدودسازی اسپلش برای چک اینترنت
   const checkInitialToken = async () => {
-    setIsLoading(true);
     setConnectionError(false);
     try {
-      // بررسی اتصال به سرور (با پینگ سلامت سرور)
-      const { api, getServerConfig } = require('../api/axiosConfig');
-      try {
-        const cfg = await getServerConfig();
-        if (cfg?.url) {
-          api.defaults.baseURL = cfg.url;
-        }
-        await api.get('/health', { timeout: 8000 });
-      } catch (err) {
-        setConnectionError(true);
-        return; // توقف در صفحه اسپلش
-      }
-
-      const [token] = await Promise.all([
+      const [cfg, token, cachedNeeds] = await Promise.all([
+        getServerConfig(),
         getToken(),
-        new Promise(resolve => setTimeout(resolve, 1500))
+        getCachedNeedsScheduleSetup(),
       ]);
 
-      if (token) {
-        try {
-          const schedRes = await api.get('/teacher/schedule', {
-            headers: { Authorization: `Bearer ${token}` }
-          });
-          if (schedRes.data?.success && Array.isArray(schedRes.data.data)) {
-            setNeedsScheduleSetup(schedRes.data.data.length === 0);
-          }
-        } catch (e) {
-          console.warn('Initial schedule check failed:', e);
-        }
+      if (cfg?.url) {
+        api.defaults.baseURL = cfg.url;
       }
 
+      setNeedsScheduleSetup(Boolean(token && cachedNeeds));
       setUserToken(token);
       setIsLoading(false);
+
+      // همگام‌سازی برنامه هفتگی و توکن نوتیفیکیشن در پس‌زمینه
+      if (token) {
+        api
+          .get('/teacher/schedule', {
+            headers: { Authorization: `Bearer ${token}` },
+          })
+          .then((schedRes) => {
+            if (schedRes.data?.success && Array.isArray(schedRes.data.data)) {
+              const needs = schedRes.data.data.length === 0;
+              setNeedsScheduleSetup(needs);
+              saveNeedsScheduleSetup(needs);
+            }
+          })
+          .catch(() => {});
+
+        NotificationService.registerDeviceToken().catch((err) =>
+          console.warn('FCM registration error:', err)
+        );
+        NotificationService.setupNotificationListeners();
+      }
     } catch (error) {
       console.error('Error fetching token:', error);
       setIsLoading(false);
@@ -102,22 +111,29 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const login = async (token: string) => {
     await saveToken(token);
     try {
-      const { api } = require('../api/axiosConfig');
       const schedRes = await api.get('/teacher/schedule', {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (schedRes.data?.success && Array.isArray(schedRes.data.data)) {
-        setNeedsScheduleSetup(schedRes.data.data.length === 0);
+        const needs = schedRes.data.data.length === 0;
+        setNeedsScheduleSetup(needs);
+        saveNeedsScheduleSetup(needs);
       }
     } catch (e) {
       console.warn('Login schedule check failed:', e);
     }
     setUserToken(token); // این خط باعث می‌شود مسیرها اتوماتیک عوض شوند
+
+    // ثبت توکن نوتیفیکیشن پس از ورود
+    NotificationService.registerDeviceToken().catch((err) =>
+      console.warn('FCM registration on login error:', err)
+    );
+    NotificationService.setupNotificationListeners();
   };
 
   // تابع خروج
   const logout = async () => {
-    await removeToken();
+    await Promise.all([removeToken(), apiCache.clearAll()]);
     setNeedsScheduleSetup(false);
     setUserToken(null);
   };

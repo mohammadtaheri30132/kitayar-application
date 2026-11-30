@@ -8,6 +8,8 @@ import {
   TextInput,
   ActivityIndicator,
   Switch,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -74,14 +76,15 @@ export const UploadMaterialScreen: React.FC = () => {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Header */}
       <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()} activeOpacity={0.7}>
-          <ChevronRight size={24} color={colors.text} />
+        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.surfaceVariant }]} onPress={() => navigation.goBack()} activeOpacity={0.7}>
+          <ChevronRight size={22} color={colors.text} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>انتشار جزوه و منبع آموزشی</Text>
-        <View style={{ width: 24 }} />
+        <View style={{ width: 38 }} />
       </View>
 
-      <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer} keyboardShouldPersistTaps="handled">
         {/* Form Fields */}
         <Text style={[styles.label, { color: colors.text }]}>عنوان جزوه یا منبع آموزشی *</Text>
         <TextInput
@@ -213,6 +216,7 @@ export const UploadMaterialScreen: React.FC = () => {
 
         <View style={{ height: 40 }} />
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
@@ -220,15 +224,15 @@ export const UploadMaterialScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
   },
-  backBtn: { padding: 4 },
-  headerTitle: { fontSize: 16, fontFamily: 'Estedad-FD-Bold' },
+  backBtn: { width: 38, height: 38, borderRadius: 9999, justifyContent: 'center', alignItems: 'center' },
+  headerTitle: { fontSize: 16, fontFamily: 'Estedad-FD-Bold', textAlign: 'center' },
   content: { flex: 1 },
   contentContainer: { padding: 16, gap: 8 },
   label: { fontSize: 12, fontFamily: 'Estedad-FD-Bold', textAlign: 'right', marginTop: 10, marginBottom: 4 },

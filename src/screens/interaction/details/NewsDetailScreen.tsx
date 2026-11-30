@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { padding: 4 },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', fontFamily: 'IRANSansX' },
+  headerTitle: { fontSize: 18, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold' },
   content: { padding: 20 },
   badgeRow: {
     flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse',
@@ -93,10 +93,10 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   badge: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
-  badgeText: { fontSize: 12, fontWeight: 'bold', fontFamily: 'IRANSansX' },
-  timeText: { fontSize: 13, fontFamily: 'IRANSansX' },
+  badgeText: { fontSize: 12, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold' },
+  timeText: { fontSize: 13, fontFamily: 'Estedad-FD-Bold' },
   title: {
-    fontSize: 22, fontWeight: 'bold', fontFamily: 'IRANSansX',
+    fontSize: 22, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold',
     lineHeight: 34, marginBottom: 20,
     textAlign: I18nManager.isRTL ? 'right' : 'left'
   },
@@ -104,14 +104,14 @@ const styles = StyleSheet.create({
     width: '100%', height: 200, borderRadius: 16, marginBottom: 20
   },
   body: {
-    fontSize: 16, fontFamily: 'IRANSansX', lineHeight: 28,
+    fontSize: 16, fontFamily: 'Estedad-FD-Regular', lineHeight: 28,
     textAlign: I18nManager.isRTL ? 'right' : 'left'
   },
   divider: {
     height: 1, width: '100%', marginVertical: 32
   },
   relatedTitle: {
-    fontSize: 18, fontWeight: 'bold', fontFamily: 'IRANSansX', marginBottom: 16,
+    fontSize: 18, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold', marginBottom: 16,
     textAlign: I18nManager.isRTL ? 'right' : 'left'
   }
 });

@@ -63,17 +63,17 @@ const styles = StyleSheet.create({
   },
   sourceText: {
     fontSize: 10,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
   },
   timeText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
   title: {
     fontSize: 16,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     marginBottom: 8,
     textAlign: I18nManager.isRTL ? 'right' : 'left'
   },
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
   summary: {
     flex: 1,
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     lineHeight: 20,
     marginRight: I18nManager.isRTL ? 0 : 12,
     marginLeft: I18nManager.isRTL ? 12 : 0,

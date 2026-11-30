@@ -101,10 +101,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { padding: 4 },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', fontFamily: 'IRANSansX' },
+  headerTitle: { fontSize: 18, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold' },
   content: { padding: 20 },
   description: {
-    fontSize: 14, fontFamily: 'IRANSansX', lineHeight: 22, marginBottom: 24,
+    fontSize: 14, fontFamily: 'Estedad-FD-Regular', lineHeight: 22, marginBottom: 24,
     textAlign: I18nManager.isRTL ? 'right' : 'left'
   },
   list: {
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   catName: {
-    fontSize: 15, fontFamily: 'IRANSansX'
+    fontSize: 15, fontFamily: 'Estedad-FD-Regular'
   },
   checkbox: {
     width: 24, height: 24, borderRadius: 6, borderWidth: 1.5,
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     height: 54, borderRadius: 16, justifyContent: 'center', alignItems: 'center'
   },
   saveText: {
-    color: '#fff', fontSize: 16, fontWeight: 'bold', fontFamily: 'IRANSansX'
+    color: '#fff', fontSize: 16, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold'
   }
 });
 

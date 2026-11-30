@@ -8,12 +8,14 @@ import {
   Switch,
   Modal,
   TextInput,
-  Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
 import { AuthContext } from '../../context/AuthContext';
 import {
+  ChevronRight,
   ChevronLeft,
   Sun,
   Moon,
@@ -29,9 +31,11 @@ import {
   CheckCircle2,
   X,
   Server,
+  Sparkles,
+  Video,
 } from 'lucide-react-native';
 import { FONT_FAMILY } from '../../theme/typography';
-import { showSuccess, showWarning } from '../../components/feedback';
+import { showSuccess, showWarning, showDialog } from '../../components/feedback';
 import { ServerSwitchModal } from '../../components/common/ServerSwitchModal';
 import { getServerConfig, ServerMode } from '../../api/axiosConfig';
 
@@ -104,11 +108,11 @@ const SettingsScreen = ({ navigation }: any) => {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.surface }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <ChevronLeft color={colors.textLight} size={24} />
+        <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.backButton, { backgroundColor: colors.surfaceVariant }]}>
+          <ChevronRight color={colors.text} size={22} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>تنظیمات سامانه</Text>
-        <View style={{ width: 40 }} />
+        <View style={{ width: 38 }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -267,6 +271,31 @@ const SettingsScreen = ({ navigation }: any) => {
           </View>
         </View>
 
+        {/* SECTION 4.2: INITIAL APP SETUP */}
+        <Text style={[styles.sectionTitle, { color: colors.textLight, marginTop: 24 }]}>
+          تنظیمات اولیه اپلیکیشن
+        </Text>
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <TouchableOpacity
+            style={styles.row}
+            onPress={() => navigation.navigate('MandatoryScheduleWizardScreen', { editMode: true })}
+            activeOpacity={0.7}
+          >
+            <View style={styles.leftContent}>
+              <Text style={[styles.actionLinkText, { color: colors.primary }]}>ویرایش</Text>
+            </View>
+            <View style={styles.rightContent}>
+              <Sparkles size={20} color={colors.primary} style={{ marginLeft: 12 }} />
+              <View>
+                <Text style={[styles.rowText, { color: colors.text }]}>تنظیمات اولیه اپلیکیشن</Text>
+                <Text style={{ fontSize: 11, color: colors.textLight, marginTop: 2, textAlign: 'right' }}>
+                  ویرایش برنامه کلاسی، مدارس، استان و اعلان ضمن خدمت
+                </Text>
+              </View>
+            </View>
+          </TouchableOpacity>
+        </View>
+
         {/* SECTION 4.5: SERVER CONNECTION */}
         <Text style={[styles.sectionTitle, { color: colors.textLight, marginTop: 24 }]}>
           ارتباط با سرور کیتایار
@@ -287,7 +316,7 @@ const SettingsScreen = ({ navigation }: any) => {
                   {serverMode === 'server' ? 'سرور آنلاین (پروداکشن)' : 'سرور محلی توسعه (Local)'}
                 </Text>
                 <Text style={{ fontSize: 11, color: colors.textLight, marginTop: 2, textAlign: 'right' }}>
-                  {activeServerUrl || 'https://class.kitayar.ir/api'}
+                  {activeServerUrl || 'https://api.kitayar.ir/api'}
                 </Text>
               </View>
             </View>
@@ -322,7 +351,10 @@ const SettingsScreen = ({ navigation }: any) => {
 
           <TouchableOpacity
             style={styles.row}
-            onPress={() => Alert.alert('قوانین و حریم خصوصی', 'تمام حقوق مادی و معنوی سامانه متعلق به کیتایار است و اطلاعات معلمان و دانش‌آموزان با استانداردهای امنیتی رمزنگاری می‌شود.')}
+            onPress={() => showDialog({
+              title: 'قوانین و حریم خصوصی',
+              message: 'تمام حقوق مادی و معنوی سامانه متعلق به کیتایار است و اطلاعات معلمان و دانش‌آموزان با استانداردهای امنیتی رمزنگاری می‌شود.',
+            })}
           >
             <View style={styles.leftContent}>
               <Text style={[styles.actionLinkText, { color: colors.primary }]}>مطالعه</Text>
@@ -330,6 +362,31 @@ const SettingsScreen = ({ navigation }: any) => {
             <View style={styles.rightContent}>
               <FileText size={20} color={colors.textLight} style={{ marginLeft: 12 }} />
               <Text style={[styles.rowText, { color: colors.text }]}>شرایط استفاده و حریم خصوصی</Text>
+            </View>
+          </TouchableOpacity>
+        </View>
+
+        {/* TODO: TEMPORARY TEST SECTION - remove before release */}
+        <Text style={[styles.sectionTitle, { color: colors.textLight }]}>آزمایشی (موقت)</Text>
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <TouchableOpacity
+            style={styles.row}
+            onPress={() =>
+              navigation.navigate('LiveClassroomScreen', {
+                sessionId: 'test-kitayar-live',
+                title: 'کلاس تستی کیتایار',
+                isTestRoom: true,
+              })
+            }
+          >
+            <View style={styles.leftContent}>
+              <ChevronLeft size={20} color={colors.primary} />
+            </View>
+            <View style={styles.rightContent}>
+              <Video size={20} color={colors.primary} style={{ marginLeft: 12 }} />
+              <Text style={[styles.rowText, { color: colors.text }]}>
+                ورود به کلاس آنلاین تستی معلم
+              </Text>
             </View>
           </TouchableOpacity>
         </View>
@@ -351,7 +408,7 @@ const SettingsScreen = ({ navigation }: any) => {
 
       {/* PASSWORD MODAL */}
       <Modal visible={passwordModalVisible} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
+        <KeyboardAvoidingView style={styles.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
           <View style={[styles.modalContent, { backgroundColor: colors.surface }]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: colors.text }]}>تغییر کلمه عبور</Text>
@@ -407,7 +464,7 @@ const SettingsScreen = ({ navigation }: any) => {
               </View>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* LOGOUT CONFIRMATION MODAL */}
@@ -459,14 +516,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     borderBottomWidth: 1,
+    elevation: 1,
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+  },
+  backButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: 17,
     fontFamily: FONT_FAMILY.bold,
+    textAlign: 'center',
   },
-  backButton: { padding: 8 },
   content: { padding: 20 },
   sectionTitle: {
     fontSize: 13,

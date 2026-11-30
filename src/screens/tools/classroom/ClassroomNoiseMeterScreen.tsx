@@ -9,7 +9,6 @@ import {
   Platform,
   StatusBar,
   NativeModules,
-  Alert,
   Switch,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -37,6 +36,7 @@ import {
 } from 'lucide-react-native';
 
 import { useTheme } from '../../../context/ThemeContext';
+import { showSuccess } from '../../../components/feedback';
 import { FONT_FAMILY } from '../../../theme/typography';
 import { toPersianDigits } from '../../../utils/musicUtils';
 import { PersianBottomSheet } from '../../../components/common/PersianBottomSheet';
@@ -965,7 +965,7 @@ export const ClassroomNoiseMeterScreen: React.FC = () => {
             style={styles.restoreDefaultsBtn}
             onPress={() => {
               saveSettings(DEFAULT_SETTINGS);
-              Alert.alert('موفق', 'تنظیمات به حالت پیش‌فرض (حساسیت ۳) بازگردانده شد.');
+              showSuccess('تنظیمات به حالت پیش‌فرض (حساسیت ۳) بازگردانده شد.');
             }}
           >
             <RotateCcw size={16} color="#64748b" />

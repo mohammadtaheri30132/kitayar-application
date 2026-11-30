@@ -454,7 +454,7 @@ const GradebookTable = ({ classId, classroom }: any) => {
         </View>
       ) : students.length === 0 ? (
         <View style={{ padding: 40, alignItems: 'center' }}>
-          <Text style={{ fontFamily: 'IRANSansX', color: colors.textLight }}>هیچ دانش‌آموزی در این کلاس یافت نشد.</Text>
+          <Text style={{ fontFamily: 'Estedad-FD-Regular', color: colors.textLight }}>هیچ دانش‌آموزی در این کلاس یافت نشد.</Text>
         </View>
       ) : (
         <View style={{ backgroundColor: colors.surface, flexDirection: 'row-reverse' }}>
@@ -533,7 +533,7 @@ const GradebookTable = ({ classId, classroom }: any) => {
                                if (isFuture) {
                                   return (
                                      <View key={day.id} style={[styles.dataCell, { backgroundColor: colors.surface, borderLeftColor: colors.border, borderLeftWidth: 1 }, day.isToday && { backgroundColor: isDark ? '#1e293b' : '#f8fafc' }]}>
-                                        <Text style={{ fontSize: 10, color: colors.textLight, textAlign: 'center', fontFamily: 'IRANSansX' }}>برگزار نشده</Text>
+                                        <Text style={{ fontSize: 10, color: colors.textLight, textAlign: 'center', fontFamily: 'Estedad-FD-Regular' }}>برگزار نشده</Text>
                                      </View>
                                   )
                                }
@@ -566,7 +566,7 @@ const GradebookTable = ({ classId, classroom }: any) => {
                                         
                                         return (
                                            <View key={subj._id} style={{ backgroundColor: bg, padding: 4, borderRadius: 4, marginBottom: 4 }}>
-                                              <Text style={{ fontSize: 9, color: statusColor, textAlign: 'center', fontWeight: 'bold', fontFamily: 'IRANSansX' }}>{subj.subject} - {statusText}</Text>
+                                              <Text style={{ fontSize: 9, color: statusColor, textAlign: 'center', fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold' }}>{subj.subject} - {statusText}</Text>
                                            </View>
                                         )
                                      })}
@@ -589,7 +589,7 @@ const GradebookTable = ({ classId, classroom }: any) => {
                                if (matchedHws.length === 0) {
                                   return (
                                      <View key={day.id} style={[styles.dataCell, { backgroundColor: colors.surface, borderLeftColor: colors.border, borderLeftWidth: 1 }, day.isToday && { backgroundColor: isDark ? '#1e293b' : '#f8fafc' }]}>
-                                        <Text style={{ fontSize: 9.5, color: colors.textLight, textAlign: 'center', fontFamily: 'IRANSansX' }}>—</Text>
+                                        <Text style={{ fontSize: 9.5, color: colors.textLight, textAlign: 'center', fontFamily: 'Estedad-FD-Regular' }}>—</Text>
                                      </View>
                                   );
                                }
@@ -616,10 +616,10 @@ const GradebookTable = ({ classId, classroom }: any) => {
                                               onPress={() => setSelectedHomeworkModal({ homework: hw, student, day, currentStatus: status })}
                                               activeOpacity={0.7}
                                            >
-                                              <Text style={{ fontSize: 8.5, color: statusColor, textAlign: 'center', fontWeight: 'bold', fontFamily: 'IRANSansX' }} numberOfLines={1}>
+                                              <Text style={{ fontSize: 8.5, color: statusColor, textAlign: 'center', fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold' }} numberOfLines={1}>
                                                  {hw.title}
                                               </Text>
-                                              <Text style={{ fontSize: 8, color: statusColor, textAlign: 'center', fontFamily: 'IRANSansX', marginTop: 1 }}>
+                                              <Text style={{ fontSize: 8, color: statusColor, textAlign: 'center', fontFamily: 'Estedad-FD-Regular', marginTop: 1 }}>
                                                  {label}
                                               </Text>
                                            </TouchableOpacity>
@@ -804,7 +804,7 @@ const GradebookTable = ({ classId, classroom }: any) => {
 
                          return (
                             <View key={subj._id} style={{ marginBottom: 16, backgroundColor: isDark ? '#1e293b' : '#f8fafc', padding: 12, borderRadius: 12 }}>
-                               <Text style={{ fontFamily: 'IRANSansX', fontWeight: 'bold', fontSize: 14, color: colors.text, marginBottom: 12, textAlign: 'right' }}>
+                               <Text style={{ fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold', fontSize: 14, color: colors.text, marginBottom: 12, textAlign: 'right' }}>
                                   درس {subj.subject}
                                </Text>
                                 
@@ -831,7 +831,7 @@ const GradebookTable = ({ classId, classroom }: any) => {
                                         onPress={() => handleSaveAttendance(subj.subject, statusOpt.id)}
                                         activeOpacity={0.7}
                                      >
-                                        <Text style={{ fontFamily: 'IRANSansX', fontSize: 12, color: currentStatus === statusOpt.id ? statusOpt.color : colors.textLight, fontWeight: currentStatus === statusOpt.id ? 'bold' : 'normal' }}>
+                                        <Text style={{ fontFamily: 'Estedad-FD-Regular', fontSize: 12, color: currentStatus === statusOpt.id ? statusOpt.color : colors.textLight, fontWeight: currentStatus === statusOpt.id ? 'bold' : 'normal' }}>
                                            {statusOpt.label}
                                         </Text>
                                      </TouchableOpacity>
@@ -870,13 +870,13 @@ const GradebookTable = ({ classId, classroom }: any) => {
                   <View style={[styles.sheetAvatar, { backgroundColor: isDark ? '#334155' : '#e2e8f0' }]}><User size={20} color={colors.textLight} /></View>
                   <View style={{ flex: 1, alignItems: 'flex-end' }}>
                     <Text style={[styles.sheetStudentName, { color: colors.text }]}>{selectedHomeworkModal.student.name}</Text>
-                    <Text style={{ fontSize: 11, color: colors.textLight, fontFamily: 'IRANSansX', marginTop: 2 }}>
+                    <Text style={{ fontSize: 11, color: colors.textLight, fontFamily: 'Estedad-FD-Regular', marginTop: 2 }}>
                       تاریخ موعد: {selectedHomeworkModal.day.name} {selectedHomeworkModal.day.date}
                     </Text>
                   </View>
                 </View>
 
-                <Text style={{ fontFamily: 'IRANSansX', fontWeight: 'bold', fontSize: 13, color: colors.text, marginTop: 16, marginBottom: 10, textAlign: 'right' }}>
+                <Text style={{ fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold', fontSize: 13, color: colors.text, marginTop: 16, marginBottom: 10, textAlign: 'right' }}>
                   انتخاب وضعیت تکلیف:
                 </Text>
 
@@ -898,7 +898,7 @@ const GradebookTable = ({ classId, classroom }: any) => {
                       onPress={() => handleUpdateGradebookHomeworkStatus('DONE')}
                       activeOpacity={0.7}
                     >
-                      <Text style={{ fontFamily: 'IRANSansX', fontWeight: 'bold', fontSize: 13, color: isDark ? '#6ee7b7' : '#166534' }}>
+                      <Text style={{ fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold', fontSize: 13, color: isDark ? '#6ee7b7' : '#166534' }}>
                         ✓ انجام شده است
                       </Text>
                     </TouchableOpacity>
@@ -917,7 +917,7 @@ const GradebookTable = ({ classId, classroom }: any) => {
                       onPress={() => handleUpdateGradebookHomeworkStatus('NOT_DONE')}
                       activeOpacity={0.7}
                     >
-                      <Text style={{ fontFamily: 'IRANSansX', fontWeight: 'bold', fontSize: 13, color: isDark ? '#fca5a5' : '#991b1b' }}>
+                      <Text style={{ fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold', fontSize: 13, color: isDark ? '#fca5a5' : '#991b1b' }}>
                         ✕ انجام نشده
                       </Text>
                     </TouchableOpacity>
@@ -936,7 +936,7 @@ const GradebookTable = ({ classId, classroom }: any) => {
                       onPress={() => handleUpdateGradebookHomeworkStatus('PENDING')}
                       activeOpacity={0.7}
                     >
-                      <Text style={{ fontFamily: 'IRANSansX', fontWeight: 'bold', fontSize: 13, color: isDark ? '#fde047' : '#92400e' }}>
+                      <Text style={{ fontFamily: 'Estedad-FD-Bold', fontWeight: 'bold', fontSize: 13, color: isDark ? '#fde047' : '#92400e' }}>
                         ⏳ در انتظار بررسی
                       </Text>
                     </TouchableOpacity>
@@ -962,7 +962,7 @@ const chipStyles = StyleSheet.create({
     borderColor: 'rgba(0,0,0,0.03)',
   },
   text: {
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     textAlign: 'center',
     lineHeight: 16,
   }
@@ -989,7 +989,7 @@ const styles = StyleSheet.create({
     color: COLORS.text, 
     textAlign: 'right', 
     width: '100%',
-    fontFamily: 'IRANSansX'
+    fontFamily: 'Estedad-FD-Regular'
   },
   
   compactSelectorRow: { 
@@ -1013,7 +1013,7 @@ const styles = StyleSheet.create({
     fontSize: 13, 
     fontWeight: 'bold', 
     color: COLORS.text,
-    fontFamily: 'IRANSansX'
+    fontFamily: 'Estedad-FD-Bold'
   },
   compactWeekBtn: { 
     paddingHorizontal: 16, 
@@ -1032,7 +1032,7 @@ const styles = StyleSheet.create({
     fontSize: 13, 
     color: COLORS.textLight, 
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX'
+    fontFamily: 'Estedad-FD-Bold'
   },
   compactWeekTextActive: { 
     color: '#fff' 
@@ -1062,7 +1062,7 @@ const styles = StyleSheet.create({
     fontSize: 13, 
     color: COLORS.textLight, 
     fontWeight: '600',
-    fontFamily: 'IRANSansX'
+    fontFamily: 'Estedad-FD-Medium'
   },
   filterTextActive: { 
     color: '#fff' 
@@ -1086,7 +1086,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold', 
     color: COLORS.text, 
     textAlign: 'center',
-    fontFamily: 'IRANSansX'
+    fontFamily: 'Estedad-FD-Bold'
   },
   
   dayHeaderCell: { 
@@ -1113,14 +1113,14 @@ const styles = StyleSheet.create({
     fontSize: 9, 
     color: '#fff', 
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX'
+    fontFamily: 'Estedad-FD-Bold'
   },
   dayName: { 
     fontSize: 13, 
     fontWeight: 'bold', 
     color: COLORS.text, 
     marginBottom: 2,
-    fontFamily: 'IRANSansX'
+    fontFamily: 'Estedad-FD-Regular'
   },
   dayNameToday: { 
     color: COLORS.primary 
@@ -1128,7 +1128,7 @@ const styles = StyleSheet.create({
   dayDate: { 
     fontSize: 11, 
     color: COLORS.textLight,
-    fontFamily: 'IRANSansX'
+    fontFamily: 'Estedad-FD-Regular'
   },
   
   dataRow: { 
@@ -1154,7 +1154,7 @@ const styles = StyleSheet.create({
     textAlign: 'right', 
     writingDirection: 'rtl', 
     lineHeight: 18,
-    fontFamily: 'IRANSansX'
+    fontFamily: 'Estedad-FD-Regular'
   },
   
   dataCell: { 
@@ -1186,7 +1186,7 @@ const styles = StyleSheet.create({
     marginTop: 2, 
     fontWeight: 'bold', 
     textAlign: 'center',
-    fontFamily: 'IRANSansX'
+    fontFamily: 'Estedad-FD-Bold'
   },
 
   // Bottom Sheet
@@ -1225,7 +1225,7 @@ const styles = StyleSheet.create({
     fontSize: 14, 
     fontWeight: 'bold', 
     color: COLORS.text,
-    fontFamily: 'IRANSansX'
+    fontFamily: 'Estedad-FD-Bold'
   },
   sheetBody: { 
     flexDirection: 'column', 
@@ -1254,7 +1254,7 @@ const styles = StyleSheet.create({
     fontSize: 14, 
     fontWeight: 'bold', 
     color: COLORS.text,
-    fontFamily: 'IRANSansX'
+    fontFamily: 'Estedad-FD-Bold'
   },
   sheetEventsList: { 
     flexDirection: 'row-reverse', 
@@ -1266,7 +1266,7 @@ const styles = StyleSheet.create({
     color: COLORS.textLight, 
     marginTop: 4, 
     marginRight: 4,
-    fontFamily: 'IRANSansX'
+    fontFamily: 'Estedad-FD-Regular'
   },
   
   // Add New
@@ -1286,7 +1286,7 @@ const styles = StyleSheet.create({
     color: COLORS.primary, 
     fontWeight: 'bold', 
     fontSize: 14,
-    fontFamily: 'IRANSansX'
+    fontFamily: 'Estedad-FD-Bold'
   },
   addNewContainer: { 
     backgroundColor: '#f8fafc', 
@@ -1301,7 +1301,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold', 
     color: COLORS.text, 
     marginBottom: 8,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     textAlign: 'right'
   },
   addInput: { 
@@ -1310,7 +1310,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border, 
     borderRadius: 8, 
     padding: 10, 
-    fontFamily: 'IRANSansX', 
+    fontFamily: 'Estedad-FD-Regular', 
     fontSize: 13, 
     minHeight: 60, 
     textAlignVertical: 'top', 
@@ -1340,7 +1340,7 @@ const styles = StyleSheet.create({
   cancelBtnText: { 
     color: COLORS.textLight, 
     fontSize: 13, 
-    fontFamily: 'IRANSansX' 
+    fontFamily: 'Estedad-FD-Regular' 
   },
   saveBtn: { 
     backgroundColor: COLORS.primary, 
@@ -1352,7 +1352,7 @@ const styles = StyleSheet.create({
     color: '#fff', 
     fontSize: 13, 
     fontWeight: 'bold', 
-    fontFamily: 'IRANSansX' 
+    fontFamily: 'Estedad-FD-Bold' 
   },
   
   // Modal
@@ -1375,7 +1375,7 @@ const styles = StyleSheet.create({
     color: COLORS.text, 
     textAlign: 'center', 
     marginBottom: 16,
-    fontFamily: 'IRANSansX'
+    fontFamily: 'Estedad-FD-Regular'
   },
   modalMonthsGrid: { 
     flexDirection: 'row-reverse', 
@@ -1396,12 +1396,12 @@ const styles = StyleSheet.create({
   modalMonthText: { 
     fontSize: 13, 
     color: COLORS.text,
-    fontFamily: 'IRANSansX'
+    fontFamily: 'Estedad-FD-Regular'
   },
   modalMonthTextActive: { 
     color: '#fff', 
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX'
+    fontFamily: 'Estedad-FD-Bold'
   }
 });
 

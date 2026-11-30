@@ -1,9 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const TOKEN_KEY = '@auth_token';
+const NEEDS_SCHEDULE_KEY = '@kitayar_needs_schedule_setup';
+
+// کش رم برای جلوگیری از خواندن مکرر AsyncStorage در هر درخواست API
+let memoryToken: string | null | undefined;
 
 // ذخیره توکن
 export const saveToken = async (token: string): Promise<void> => {
+  memoryToken = token;
   try {
     await AsyncStorage.setItem(TOKEN_KEY, token);
   } catch (error) {
@@ -13,8 +18,13 @@ export const saveToken = async (token: string): Promise<void> => {
 
 // دریافت توکن
 export const getToken = async (): Promise<string | null> => {
+  if (memoryToken !== undefined) {
+    return memoryToken;
+  }
   try {
-    return await AsyncStorage.getItem(TOKEN_KEY);
+    const token = await AsyncStorage.getItem(TOKEN_KEY);
+    memoryToken = token;
+    return token;
   } catch (error) {
     console.error('❌ خطا در خواندن توکن:', error);
     return null;
@@ -23,10 +33,28 @@ export const getToken = async (): Promise<string | null> => {
 
 // حذف توکن (برای خروج از حساب - Logout)
 export const removeToken = async (): Promise<void> => {
+  memoryToken = null;
   try {
-    await AsyncStorage.removeItem(TOKEN_KEY);
+    await Promise.all([
+      AsyncStorage.removeItem(TOKEN_KEY),
+      AsyncStorage.removeItem(NEEDS_SCHEDULE_KEY),
+    ]);
   } catch (error) {
     console.error('❌ خطا در حذف توکن:', error);
+  }
+};
+
+export const saveNeedsScheduleSetup = async (needs: boolean): Promise<void> => {
+  try {
+    await AsyncStorage.setItem(NEEDS_SCHEDULE_KEY, needs ? '1' : '0');
+  } catch {}
+};
+
+export const getCachedNeedsScheduleSetup = async (): Promise<boolean> => {
+  try {
+    return (await AsyncStorage.getItem(NEEDS_SCHEDULE_KEY)) === '1';
+  } catch {
+    return false;
   }
 };
 

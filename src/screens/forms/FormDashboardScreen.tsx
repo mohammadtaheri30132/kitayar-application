@@ -28,7 +28,7 @@ import {
   CheckCircle,
   Clock,
   Lock,
-  ArrowRight,
+  ChevronRight,
   Filter,
   FileSpreadsheet,
   FileText,
@@ -344,7 +344,7 @@ export const FormDashboardScreen: React.FC<FormDashboardScreenProps> = ({ naviga
           onPress={() => navigation.goBack()}
           activeOpacity={0.7}
         >
-          <ArrowRight size={22} color="#1e293b" />
+          <ChevronRight size={22} color="#1e293b" />
         </TouchableOpacity>
 
         <View style={styles.headerTitleBox}>
@@ -549,7 +549,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFC',
   },
   header: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
@@ -559,9 +559,9 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E2E8F0',
   },
   backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#F1F5F9',
     justifyContent: 'center',
     alignItems: 'center',
@@ -582,15 +582,15 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   newHeaderBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: COLORS.primary,
     justifyContent: 'center',
     alignItems: 'center',
   },
   metricsRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     paddingHorizontal: 16,
     paddingVertical: 12,
     gap: 10,
@@ -600,7 +600,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     paddingVertical: 12,
     paddingHorizontal: 8,
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: '#E2E8F0',
     alignItems: 'center',
@@ -623,12 +623,13 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E2E8F0',
   },
   searchBox: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     backgroundColor: '#F1F5F9',
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 42,
+    gap: 8,
   },
   searchInput: {
     flex: 1,
@@ -637,7 +638,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   filterTabsRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     marginTop: 10,
     gap: 8,
   },
@@ -665,30 +666,30 @@ const styles = StyleSheet.create({
   },
   formCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 16,
     marginBottom: 14,
     borderWidth: 1,
     borderColor: '#E2E8F0',
-    elevation: 2,
-    shadowColor: '#000',
+    elevation: 1,
+    shadowColor: '#0f172a',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
   },
   cardHeader: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 10,
   },
   cardMetaRight: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     gap: 8,
   },
   statusBadge: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     paddingVertical: 4,
     paddingHorizontal: 8,
@@ -716,17 +717,17 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#0F172A',
     lineHeight: 22,
-    textAlign: 'left',
+    textAlign: 'right',
   },
   formDesc: {
     fontSize: 12,
     color: '#64748B',
     marginTop: 6,
     lineHeight: 18,
-    textAlign: 'left',
+    textAlign: 'right',
   },
   cardStatsRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     marginTop: 14,
     paddingTop: 12,
@@ -735,7 +736,7 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   statItem: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
   },
   statText: {
@@ -746,17 +747,17 @@ const styles = StyleSheet.create({
   dateText: {
     fontSize: 11,
     color: '#94A3B8',
-    marginRight: 'auto',
+    marginLeft: 'auto',
   },
   cardActionsRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     marginTop: 14,
     gap: 8,
   },
   actionBtnLabel: {
     flex: 1,
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#F8FAFC',
@@ -773,7 +774,7 @@ const styles = StyleSheet.create({
   },
   resultsBtn: {
     flex: 1,
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#EFF6FF',
@@ -823,7 +824,7 @@ const styles = StyleSheet.create({
     maxWidth: 240,
   },
   emptyCreateBtn: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     backgroundColor: COLORS.primary,
     paddingVertical: 10,
@@ -864,7 +865,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   sheetActionItem: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     paddingVertical: 14,
     borderBottomWidth: 1,
@@ -880,7 +881,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   newChoiceCard: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     padding: 16,
     backgroundColor: '#F8FAFC',
@@ -899,17 +900,20 @@ const styles = StyleSheet.create({
   },
   choiceTextBox: {
     flex: 1,
+    alignItems: 'flex-end',
   },
   choiceTitle: {
     fontSize: 15,
     fontWeight: 'bold',
     color: '#0F172A',
+    textAlign: 'right',
   },
   choiceDesc: {
     fontSize: 11,
     color: '#64748B',
     marginTop: 4,
     lineHeight: 16,
+    textAlign: 'right',
   },
 });
 

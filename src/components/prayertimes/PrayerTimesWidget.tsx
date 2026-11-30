@@ -1,10 +1,14 @@
 import React, { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, NativeModules, Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import { Clock, ChevronLeft } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 
 const { PrayerTimesModule } = NativeModules;
+export const PRAYER_CITY_STORAGE_KEY = '@kitayar_prayer_city';
+
+const toPersianDigits = (s: string = '') => s.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 
 interface PrayerTimesWidgetProps {
   navigation: any;
@@ -24,25 +28,45 @@ const PrayerTimesWidget: React.FC<PrayerTimesWidgetProps> = ({ navigation }) => 
   const { colors, isDark } = useTheme();
   const [data, setData] = useState<PrayerData | null>(null);
 
-  const loadPrayerTimes = useCallback(() => {
-    if (Platform.OS === 'android' && PrayerTimesModule?.getTodayPrayerTimesForSelectedCity) {
-      PrayerTimesModule.getTodayPrayerTimesForSelectedCity()
-        .then((res: any) => {
+  const loadPrayerTimes = useCallback(async () => {
+    if (Platform.OS !== 'android' || !PrayerTimesModule) return;
+    try {
+      const savedRaw = await AsyncStorage.getItem(PRAYER_CITY_STORAGE_KEY);
+      if (savedRaw && PrayerTimesModule.getTodayPrayerTimes) {
+        const saved = JSON.parse(savedRaw);
+        if (saved?.lat && saved?.lon && saved?.cityName) {
+          const res = await PrayerTimesModule.getTodayPrayerTimes(saved.lat, saved.lon);
           if (res) {
             setData({
-              cityName: res.cityName || 'تهران',
-              province: res.province || 'تهران',
+              cityName: saved.cityName,
+              province: saved.province || saved.cityName,
               fajr: res.fajr || '۰۴:۴۷',
               dhuhr: res.dhuhr || '۱۱:۵۰',
               maghrib: res.maghrib || '۱۷:۴۷',
               isha: res.isha || '۱۸:۴۱',
               nextPrayerName: res.nextPrayerName || '',
             });
+            return;
           }
-        })
-        .catch((err: any) => {
-          console.warn('Failed to load prayer times for widget:', err);
-        });
+        }
+      }
+
+      if (PrayerTimesModule.getTodayPrayerTimesForSelectedCity) {
+        const res = await PrayerTimesModule.getTodayPrayerTimesForSelectedCity();
+        if (res) {
+          setData({
+            cityName: res.cityName || 'تهران',
+            province: res.province || 'تهران',
+            fajr: res.fajr || '۰۴:۴۷',
+            dhuhr: res.dhuhr || '۱۱:۵۰',
+            maghrib: res.maghrib || '۱۷:۴۷',
+            isha: res.isha || '۱۸:۴۱',
+            nextPrayerName: res.nextPrayerName || '',
+          });
+        }
+      }
+    } catch (err) {
+      console.warn('Failed to load prayer times for widget:', err);
     }
   }, []);
 
@@ -112,7 +136,7 @@ const PrayerTimesWidget: React.FC<PrayerTimesWidgetProps> = ({ navigation }) => 
                   style={[
                     styles.label,
                     { color: isNext ? '#0D9488' : colors.textLight },
-                    isNext && { fontWeight: '700' },
+                    isNext && { fontFamily: 'Estedad-FD-Bold' },
                   ]}
                 >
                   {item.title}
@@ -126,7 +150,7 @@ const PrayerTimesWidget: React.FC<PrayerTimesWidgetProps> = ({ navigation }) => 
                   { color: isNext ? '#0D9488' : colors.text },
                 ]}
               >
-                {item.time}
+                {toPersianDigits(item.time)}
               </Text>
             </View>
           );
@@ -162,8 +186,7 @@ const styles = StyleSheet.create({
   },
   headerCity: {
     fontSize: 11.5,
-    fontWeight: '700',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     marginRight: 6,
     textAlign: 'right',
   },
@@ -174,9 +197,8 @@ const styles = StyleSheet.create({
   moreText: {
     fontSize: 10.5,
     color: '#0D9488',
-    fontWeight: '600',
     marginRight: 2,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Medium',
   },
   timesRow: {
     flexDirection: 'row-reverse',
@@ -205,12 +227,11 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 11,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
   timeValue: {
     fontSize: 19,
-    fontWeight: '800',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     letterSpacing: -0.5,
   },
 });

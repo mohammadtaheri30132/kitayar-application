@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
@@ -18,6 +18,7 @@ const mockEvents = [
 ];
 
 const LEGEND = [
+  { label: 'ضمن خدمت', color: '#1E40AF' },
   { label: 'ریاضی', color: '#3b82f6' },
   { label: 'علوم', color: '#10b981' },
   { label: 'جلسه', color: '#f59e0b' },
@@ -54,7 +55,20 @@ const CalendarScreen = ({ navigation }: any) => {
         let combined: any[] = [];
         
         if (eventsRes.success && eventsRes.data) {
-          combined = [...combined, ...eventsRes.data];
+          const mappedTeacherEvents = eventsRes.data.map((e: any) => {
+            const dayParts = (e.date || '').split('-');
+            const dateNum = dayParts.length === 3 ? parseInt(dayParts[2], 10) : 1;
+            const isInService = e.type === 'in_service';
+            return {
+              ...e,
+              id: e._id,
+              date: dateNum,
+              time: e.startTime ? (e.endTime ? `${e.startTime} تا ${e.endTime}` : e.startTime) : '',
+              classStr: isInService ? 'ضمن خدمت' : '',
+              color: isInService ? '#1E40AF' : (e.color || '#3b82f6'),
+            };
+          });
+          combined = [...combined, ...mappedTeacherEvents];
         }
 
         if (sysEventsRes.success && sysEventsRes.data) {
@@ -183,10 +197,32 @@ const CalendarScreen = ({ navigation }: any) => {
           <Text style={[styles.emptyState, { color: colors.textLight }]}>رویدادی برای این روز ثبت نشده است.</Text>
         ) : (
           selectedDayEvents.map(event => (
-            <TouchableOpacity key={event.id} style={[styles.eventCard, { backgroundColor: colors.surface, borderColor: colors.border }]} activeOpacity={0.8}>
+            <TouchableOpacity
+              key={event.id}
+              style={[
+                styles.eventCard,
+                {
+                  backgroundColor: event.type === 'in_service' ? colors.inServiceBg : colors.surface,
+                  borderColor: event.type === 'in_service' ? colors.inServiceBorder : colors.border,
+                },
+              ]}
+              activeOpacity={0.8}
+              onPress={() => {
+                if (event.type === 'in_service') {
+                  navigation.navigate('InServiceCoursesScreen', {
+                    courseId: event.inServiceCourseId,
+                  });
+                }
+              }}
+            >
               <View style={[styles.eventColorLine, { backgroundColor: event.color }]} />
               <View style={styles.eventCardContent}>
                 <Text style={[styles.eventTitle, { color: colors.text }]}>{event.title} {event.classStr ? `(${event.classStr})` : ''}</Text>
+                {event.description ? (
+                  <Text style={[styles.eventTime, { color: colors.textLight, marginTop: 4, textAlign: 'right' }]}>
+                    {toPersianNumbers(event.description)}
+                  </Text>
+                ) : null}
                 <View style={styles.eventDetailsRow}>
                   {event.time ? (
                     <View style={styles.eventTimeRow}>
@@ -195,7 +231,7 @@ const CalendarScreen = ({ navigation }: any) => {
                     </View>
                   ) : null}
                   {event.location ? (
-                    <View style={[styles.eventTimeRow, { marginLeft: 16 }]}>
+                    <View style={[styles.eventTimeRow, { marginStart: 16 }]}>
                       <MapPin color={colors.textLight} size={14} />
                       <Text style={[styles.eventTime, { color: colors.textLight }]}>{event.location}</Text>
                     </View>
@@ -296,32 +332,38 @@ const CalendarScreen = ({ navigation }: any) => {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       
       {/* Header */}
-      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <ChevronRight color={colors.text} size={28} />
+      <View style={[styles.header, styles.softShadow, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+        <TouchableOpacity style={[styles.iconCircleBtn, { backgroundColor: colors.surfaceVariant }]} onPress={() => navigation.goBack()} activeOpacity={0.75}>
+          <ChevronRight color={colors.text} size={22} />
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>تقویم و برنامه‌ها</Text>
-        <TouchableOpacity style={styles.backButton}>
-          <Settings color={colors.text} size={24} />
+        <View style={styles.headerCenter}>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>تقویم و برنامه‌ها</Text>
+        </View>
+        <TouchableOpacity style={[styles.iconCircleBtn, { backgroundColor: colors.surfaceVariant }]} activeOpacity={0.75}>
+          <Settings color={colors.text} size={19} />
         </TouchableOpacity>
       </View>
 
-      {/* View Selector */}
+      {/* View Selector (Segmented Pill) */}
       <View style={styles.viewSelectorWrapper}>
-        <View style={[styles.viewSelector, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <View style={[styles.viewSelector, { backgroundColor: colors.surfaceVariant }]}>
           {[
             { id: 'month', label: 'ماه' },
             { id: 'week', label: 'هفته' },
             { id: 'day', label: 'روز' }
-          ].map(v => (
-            <TouchableOpacity 
-              key={v.id} 
-              style={[styles.viewBtn, viewMode === v.id && { backgroundColor: colors.primary }]}
-              onPress={() => setViewMode(v.id as any)}
-            >
-              <Text style={[styles.viewBtnText, { color: viewMode === v.id ? '#fff' : colors.textLight }]}>{v.label}</Text>
-            </TouchableOpacity>
-          ))}
+          ].map(v => {
+            const isActive = viewMode === v.id;
+            return (
+              <TouchableOpacity
+                key={v.id}
+                style={[styles.viewBtn, isActive && [styles.softShadow, { backgroundColor: colors.primary }]]}
+                onPress={() => setViewMode(v.id as any)}
+                activeOpacity={0.8}
+              >
+                <Text style={[styles.viewBtnText, { color: isActive ? colors.textOnPrimary : colors.textLight }]}>{v.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
       </View>
 
@@ -338,35 +380,51 @@ const CalendarScreen = ({ navigation }: any) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  softShadow: {
+    elevation: 1,
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+  },
   header: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 16,
+    paddingVertical: 12,
     borderBottomWidth: 1,
-    elevation: 2,
   },
-  backButton: { padding: 4 },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', fontFamily: 'IRANSansX' },
+  iconCircleBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerCenter: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: { fontSize: 17, fontFamily: 'Estedad-FD-Bold', textAlign: 'center' },
   
-  viewSelectorWrapper: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
+  viewSelectorWrapper: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
   viewSelector: {
-    flexDirection: 'row',
-    borderRadius: 12,
-    borderWidth: 1,
+    flexDirection: 'row-reverse',
+    borderRadius: 9999,
     padding: 4,
+    gap: 4,
   },
   viewBtn: {
     flex: 1,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: 9999,
     alignItems: 'center',
   },
   viewBtnText: {
-    fontSize: 13,
-    fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontSize: 12.5,
+    fontFamily: 'Estedad-FD-Bold',
   },
 
   content: { padding: 16 },
@@ -374,19 +432,19 @@ const styles = StyleSheet.create({
   // Month View Calendar
   calendarCard: {
     borderRadius: 20, borderWidth: 1, padding: 16, marginBottom: 16,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 5, elevation: 2,
+    shadowColor: '#0f172a', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8, elevation: 1,
   },
   calendarHeader: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20
+    flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18
   },
-  calendarTitleRow: { flexDirection: 'row', alignItems: 'center' },
-  calendarTitle: { fontSize: 16, fontWeight: 'bold', fontFamily: 'IRANSansX', marginLeft: 8 },
-  calendarNav: { flexDirection: 'row', alignItems: 'center' },
-  navBtn: { padding: 8, backgroundColor: '#f1f5f9', borderRadius: 8, marginLeft: 8 },
+  calendarTitleRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
+  calendarTitle: { fontSize: 15.5, fontFamily: 'Estedad-FD-Bold', textAlign: 'right' },
+  calendarNav: { flexDirection: 'row-reverse', alignItems: 'center', gap: 6 },
+  navBtn: { width: 30, height: 30, backgroundColor: '#f1f5f9', borderRadius: 9999, alignItems: 'center', justifyContent: 'center' },
   
-  calendarGrid: { flexDirection: 'row', flexWrap: 'wrap' },
+  calendarGrid: { flexDirection: 'row-reverse', flexWrap: 'wrap' },
   calendarDayLabel: {
-    width: '14.28%', textAlign: 'center', fontSize: 12, fontFamily: 'IRANSansX', marginBottom: 16, fontWeight: 'bold'
+    width: '14.28%', textAlign: 'center', fontSize: 12, fontFamily: 'Estedad-FD-Bold', marginBottom: 14
   },
   calendarDayCell: {
     width: '14.28%', alignItems: 'center', height: 48, justifyContent: 'flex-start', position: 'relative', marginBottom: 4
@@ -394,10 +452,10 @@ const styles = StyleSheet.create({
   calendarDayNumberBg: {
     width: 30, height: 30, borderRadius: 15, justifyContent: 'center', alignItems: 'center', marginBottom: 2
   },
-  calendarDayNumber: { fontSize: 14, fontFamily: 'IRANSansX' },
+  calendarDayNumber: { fontSize: 13.5, fontFamily: 'Estedad-FD-Regular', fontVariant: ['tabular-nums'] },
   
   dotsRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'center',
     gap: 2,
   },
@@ -406,37 +464,38 @@ const styles = StyleSheet.create({
   },
 
   legendContainer: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     flexWrap: 'wrap',
     justifyContent: 'center',
-    marginBottom: 24,
+    marginBottom: 20,
     gap: 12,
   },
   legendItem: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
+    gap: 5,
   },
   legendDot: {
-    width: 8, height: 8, borderRadius: 4, marginRight: 6
+    width: 8, height: 8, borderRadius: 4,
   },
   legendText: {
-    fontSize: 11, fontFamily: 'IRANSansX'
+    fontSize: 11, fontFamily: 'Estedad-FD-Regular'
   },
 
   eventsSection: { marginTop: 8 },
-  eventsSectionTitle: { fontSize: 16, fontWeight: 'bold', fontFamily: 'IRANSansX', marginBottom: 16 },
-  emptyState: { fontSize: 14, fontFamily: 'IRANSansX', fontStyle: 'italic', opacity: 0.7 },
+  eventsSectionTitle: { fontSize: 15.5, fontFamily: 'Estedad-FD-Bold', marginBottom: 14, textAlign: 'right' },
+  emptyState: { fontSize: 13.5, fontFamily: 'Estedad-FD-Regular', textAlign: 'center', opacity: 0.7 },
   
   eventCard: {
-    flexDirection: 'row', borderRadius: 16, borderWidth: 1, marginBottom: 12, overflow: 'hidden',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 3, elevation: 1,
+    flexDirection: 'row-reverse', borderRadius: 16, borderWidth: 1, marginBottom: 12, overflow: 'hidden',
+    shadowColor: '#0f172a', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8, elevation: 1,
   },
-  eventColorLine: { width: 6 },
-  eventCardContent: { flex: 1, padding: 16 },
-  eventTitle: { fontSize: 15, fontFamily: 'IRANSansX', fontWeight: 'bold', marginBottom: 8 },
-  eventDetailsRow: { flexDirection: 'row', alignItems: 'center' },
-  eventTimeRow: { flexDirection: 'row', alignItems: 'center' },
-  eventTime: { fontSize: 13, fontFamily: 'IRANSansX', marginLeft: 6 },
+  eventColorLine: { width: 5 },
+  eventCardContent: { flex: 1, padding: 14 },
+  eventTitle: { fontSize: 14.5, fontFamily: 'Estedad-FD-Bold', marginBottom: 6, textAlign: 'right' },
+  eventDetailsRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: 14 },
+  eventTimeRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: 5 },
+  eventTime: { fontSize: 12.5, fontFamily: 'Estedad-FD-Regular', fontVariant: ['tabular-nums'] },
 
   // Day View
   dayViewContainer: {
@@ -446,7 +505,7 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   timelineItem: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
   },
   timelineTimeCol: {
     width: 50,
@@ -455,7 +514,7 @@ const styles = StyleSheet.create({
   },
   timelineTime: {
     fontSize: 13,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     fontWeight: 'bold',
   },
   timelineTrackCol: {
@@ -490,7 +549,7 @@ const styles = StyleSheet.create({
   timelineClassTitle: {
     fontSize: 15,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
     marginBottom: 8,
   },
   timelineDetailRow: {
@@ -499,7 +558,7 @@ const styles = StyleSheet.create({
   },
   timelineDetailText: {
     fontSize: 12,
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Regular',
     marginLeft: 4,
   },
 
@@ -520,7 +579,7 @@ const styles = StyleSheet.create({
   weekDayTitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    fontFamily: 'IRANSansX',
+    fontFamily: 'Estedad-FD-Bold',
   },
 
   fab: {

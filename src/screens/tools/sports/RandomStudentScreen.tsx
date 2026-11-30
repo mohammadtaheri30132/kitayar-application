@@ -1,7 +1,9 @@
 import React, { useState, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, I18nManager, Animated, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { Dices, Users } from 'lucide-react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../../context/ThemeContext';
+import { ToolHeader } from '../../../components/common/ToolHeader';
 
 const RandomStudentScreen = () => {
   const { colors } = useTheme();
@@ -51,7 +53,9 @@ const RandomStudentScreen = () => {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <ToolHeader title="قرعه‌کشی دانش‌آموز" />
+      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView style={[styles.container, { backgroundColor: colors.background }]} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={[styles.inputContainer, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={styles.inputHeader}>
@@ -93,30 +97,31 @@ const RandomStudentScreen = () => {
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { padding: 16, flexGrow: 1, paddingBottom: 60 },
-  inputContainer: { padding: 16, borderRadius: 16, borderWidth: 1, marginBottom: 24 },
-  inputHeader: { flexDirection: I18nManager.isRTL ? 'row' : 'row-reverse', alignItems: 'center', marginBottom: 12 },
-  inputLabel: { marginHorizontal: 8, fontFamily: 'IRANSansX', fontSize: 14 },
+  inputContainer: { padding: 16, borderRadius: 20, borderWidth: 1, marginBottom: 24 },
+  inputHeader: { flexDirection: 'row-reverse', alignItems: 'center', marginBottom: 12 },
+  inputLabel: { marginHorizontal: 8, fontFamily: 'Estedad-FD-Regular', fontSize: 14, textAlign: 'right' },
   input: { 
     height: 150, borderRadius: 12, borderWidth: 1, padding: 12, 
-    fontFamily: 'IRANSansX', textAlign: I18nManager.isRTL ? 'right' : 'left' 
+    fontFamily: 'Estedad-FD-Regular', textAlign: 'right' 
   },
   btn: { 
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', 
+    flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', 
     padding: 16, borderRadius: 16, marginBottom: 32 
   },
-  btnText: { color: '#fff', fontSize: 16, fontWeight: 'bold', fontFamily: 'IRANSansX', marginHorizontal: 8 },
+  btnText: { color: '#fff', fontSize: 16, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold', marginHorizontal: 8 },
   resultContainer: { 
     padding: 32, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center', minHeight: 200
   },
-  resultLabel: { fontSize: 14, fontFamily: 'IRANSansX', marginBottom: 24 },
-  resultName: { fontSize: 32, fontWeight: 'bold', fontFamily: 'IRANSansX', textAlign: 'center' },
-  resultPlaceholder: { fontSize: 16, fontFamily: 'IRANSansX', opacity: 0.5 }
+  resultLabel: { fontSize: 14, fontFamily: 'Estedad-FD-Regular', marginBottom: 24 },
+  resultName: { fontSize: 32, fontWeight: 'bold', fontFamily: 'Estedad-FD-Bold', textAlign: 'center' },
+  resultPlaceholder: { fontSize: 16, fontFamily: 'Estedad-FD-Regular', opacity: 0.5 }
 });
 
 export default RandomStudentScreen;

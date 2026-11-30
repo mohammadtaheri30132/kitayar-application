@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { showError, showSuccess } from '../../components/feedback';
 import { DateTimePickerAndroid, DateTimePickerEvent } from '@react-native-community/datetimepicker';
+import { ChevronRight } from 'lucide-react-native';
 import { api } from '../../api/axiosConfig';
 import { COLORS } from '../../theme/colors';
 
@@ -108,13 +109,13 @@ const ExamSettingsScreen = ({ route, navigation }: any) => {
   if (isLoading) return <View style={styles.centerBox}><ActivityIndicator size="large" color={COLORS.primary} /></View>;
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Text style={styles.backButtonText}>🔙 بازگشت</Text>
+          <ChevronRight size={22} color={COLORS.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>تنظیمات آزمون</Text>
-        <View style={{ width: 60 }} />
+        <View style={{ width: 38 }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContainer} keyboardShouldPersistTaps="handled">
@@ -178,25 +179,25 @@ const ExamSettingsScreen = ({ route, navigation }: any) => {
 // ... استایل‌های قبلی را اینجا قرار دهید و این موارد را اضافه کنید:
 const styles = StyleSheet.create({
   centerBox: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, paddingTop: 40, backgroundColor: COLORS.surface, elevation: 2 },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', color: COLORS.text },
-  backButton: { padding: 8 },
+  header: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', padding: 20, paddingTop: 40, backgroundColor: COLORS.surface, borderBottomWidth: 1, borderBottomColor: COLORS.border },
+  headerTitle: { fontSize: 18, fontWeight: 'bold', color: COLORS.text, textAlign: 'center' },
+  backButton: { width: 38, height: 38, borderRadius: 9999, backgroundColor: '#f1f5f9', justifyContent: 'center', alignItems: 'center' },
   backButtonText: { color: COLORS.textLight, fontSize: 14 },
   scrollContainer: { padding: 20, paddingBottom: 80 },
   
-  linkCard: { backgroundColor: '#eff6ff', padding: 20, borderRadius: 12, borderWidth: 1, borderColor: '#bfdbfe', marginBottom: 20 },
-  linkTitle: { fontSize: 16, fontWeight: 'bold', color: '#1e40af', marginBottom: 12, textAlign: 'left' },
+  linkCard: { backgroundColor: '#eff6ff', padding: 20, borderRadius: 20, borderWidth: 1, borderColor: '#bfdbfe', marginBottom: 20 },
+  linkTitle: { fontSize: 16, fontWeight: 'bold', color: '#1e40af', marginBottom: 12, textAlign: 'right' },
   linkBox: { backgroundColor: COLORS.surface, padding: 12, borderRadius: 8, borderWidth: 1, borderColor: '#bfdbfe', marginBottom: 12 },
-  linkText: { fontSize: 14, color: COLORS.text, textAlign: 'left' },
+  linkText: { fontSize: 14, color: COLORS.text, textAlign: 'right' },
   copyBtn: { backgroundColor: '#3b82f6', padding: 12, borderRadius: 8, alignItems: 'center' },
   copyBtnText: { color: COLORS.surface, fontWeight: 'bold', fontSize: 14 },
 
-  formCard: { backgroundColor: COLORS.surface, padding: 20, borderRadius: 12, borderWidth: 1, borderColor: COLORS.border, marginBottom: 24 },
-  label: { fontSize: 14, fontWeight: 'bold', color: COLORS.text, marginBottom: 8, textAlign: 'left' },
-  input: { borderWidth: 1, borderColor: COLORS.border, borderRadius: 10, padding: 12, marginBottom: 16, backgroundColor: '#f8fafc', color: COLORS.text, fontSize: 16 },
+  formCard: { backgroundColor: COLORS.surface, padding: 20, borderRadius: 20, borderWidth: 1, borderColor: COLORS.border, marginBottom: 24 },
+  label: { fontSize: 14, fontWeight: 'bold', color: COLORS.text, marginBottom: 8, textAlign: 'right' },
+  input: { borderWidth: 1, borderColor: COLORS.border, borderRadius: 10, padding: 12, marginBottom: 16, backgroundColor: '#f8fafc', color: COLORS.text, fontSize: 16, textAlign: 'right' },
   
-  switchRow: { flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', marginBottom: 20, paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: '#f1f5f9' },
-  switchLabel: { fontSize: 15, color: COLORS.text, fontWeight: 'bold', marginRight: 12 },
+  switchRow: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: '#f1f5f9' },
+  switchLabel: { fontSize: 15, color: COLORS.text, fontWeight: 'bold' },
   
   dateTimeContainer: { marginBottom: 24, backgroundColor: '#f8fafc', padding: 15, borderRadius: 10, borderWidth: 1, borderColor: '#e2e8f0' },
   dateBtn: { backgroundColor: COLORS.surface, padding: 12, borderRadius: 8, borderWidth: 1, borderColor: COLORS.border, marginBottom: 16, alignItems: 'center' },

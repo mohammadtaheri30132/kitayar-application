@@ -145,7 +145,7 @@ const TakeAttendanceScreen = ({ route, navigation }: any) => {
         </TouchableOpacity>
       </View>
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <View style={styles.content}>
           {loading ? (
             <ActivityIndicator size="large" color={COLORS.primary} style={{ marginTop: 40 }} />
@@ -179,9 +179,9 @@ const TakeAttendanceScreen = ({ route, navigation }: any) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, backgroundColor: COLORS.surface, elevation: 2 },
-  backButton: { padding: 8 },
-  saveButton: { padding: 8 },
+  header: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 14, backgroundColor: COLORS.surface, borderBottomWidth: 1, borderBottomColor: COLORS.border },
+  backButton: { width: 38, height: 38, borderRadius: 9999, backgroundColor: '#f1f5f9', justifyContent: 'center', alignItems: 'center' },
+  saveButton: { width: 38, height: 38, borderRadius: 9999, backgroundColor: '#eff6ff', justifyContent: 'center', alignItems: 'center' },
   headerCenter: { alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: 'bold', color: COLORS.text },
   headerSubtitle: { fontSize: 13, color: COLORS.textLight, marginTop: 4 },
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   listContent: { padding: 16, paddingBottom: 100 },
 
   card: { backgroundColor: COLORS.surface, padding: 16, borderRadius: 16, marginBottom: 12, borderWidth: 1, borderColor: COLORS.border },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  cardHeader: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
   studentName: { fontSize: 16, fontWeight: 'bold', color: COLORS.text },
   studentPhone: { fontSize: 12, color: COLORS.textLight },
   
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
   optionBtnSelected: { backgroundColor: '#fff', borderWidth: 2 },
   optionText: { fontSize: 10, color: COLORS.textLight, textAlign: 'center' },
 
-  reasonInput: { marginTop: 12, backgroundColor: '#f8fafc', borderWidth: 1, borderColor: COLORS.border, borderRadius: 8, padding: 10, fontSize: 13, textAlign: 'left', color: COLORS.text },
+  reasonInput: { marginTop: 12, backgroundColor: '#f8fafc', borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, padding: 10, fontSize: 13, textAlign: 'right', color: COLORS.text },
 
   emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingTop: 60 },
   emptyText: { color: COLORS.textLight, fontSize: 15 },
